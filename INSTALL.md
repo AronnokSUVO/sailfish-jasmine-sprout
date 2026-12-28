@@ -12,7 +12,7 @@ Not run yet. **This erases the phone.** Only for Xiaomi Mi A2 (`jasmine_sprout`)
 Do not install the LineageOS zip itself in TWRP: phones with two slots install it to the slot that is not in use, and this port needs it in slot A.
 
 ## Before
-1. The slot A backup of `boot`, `system` and `vendor` is complete and its checksums match.
+1. The way back is ready: the partition backup matches its checksums, and stock `system` and `vendor` (V11.0.28.0) are unpacked from the stock firmware and checked. The partition backup does not contain those two.
 2. `fastboot getvar product` says `jasmine_sprout`, `fastboot getvar current-slot` says `a`.
 3. `system_a` is at least 3,221,225,472 bytes and `vendor_a` at least 2,147,483,648 bytes.
 
@@ -30,7 +30,7 @@ No bootloader or modem partition is written. Slot B is not touched.
 
 ## Way back to stock Android
 1. Hold power and volume down until fastboot appears.
-2. Flash `boot_a`, `system_a` and `vendor_a` from the slot A backup.
+2. Flash `boot_a` from the backup, and `system_a` and `vendor_a` from the unpacked stock firmware.
 3. `fastboot boot twrp.img`, then `adb shell twrp format data`, and restart.
 
 Android then starts as a new phone. The photos and files that were copied to the Mac can be copied back. Never flash older bootloader or modem firmware (rollback index 1).
