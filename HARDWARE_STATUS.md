@@ -16,7 +16,7 @@ files and the LineageOS 18.1 kernel source. Many parts have several suppliers, s
 | Front camera | Sony IMX376 | droidmedia | Helper service up, camera untested |
 | Sound | TI TAS2557 or NXP TFA98xx speaker amplifier | PulseAudio droid modules | Service up, not heard yet |
 | GPS | Qualcomm, service 1.0 | geoclue binder provider | Service up, no position tested |
-| Fingerprint | FPC or Goodix | sailfish-fpd | Not working: `sailfish-fpd` is disabled |
+| Fingerprint | FPC or Goodix | sailfish-fpd | Not working yet: waits for keymaster (KNOWN_ISSUES.md 20) |
 | Motion, light, proximity | Android sensors service 1.0 | sensorfw binder | All 9 sensors load; readings untested |
 | Battery, charging | 3000 mAh, PM660 | kernel | Level, temperature and charging are read |
 | Vibration, LED | Qualcomm QPNP | ngfd, MCE | Untested |

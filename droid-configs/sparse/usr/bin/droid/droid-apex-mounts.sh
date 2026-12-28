@@ -31,8 +31,11 @@ for package in /system/apex/*/ /system_ext/apex/*/ /product/apex/*/ /vendor/apex
     mount --bind "${package%/}" "/apex/$name" || echo "Could not mount $package" >&2
 done
 
-# Android's init made the list of library folders while /apex was still empty, so
-# programs that need a library from a package (qseecomd, for example) could not start.
+# Android's linker reads its library locations from /linkerconfig/ld.config.txt. Init
+# made that list while /apex was still empty, and the mount that puts it in place runs
+# before init covers /linkerconfig with a new, empty folder. Without a complete list
+# some programs can't find their libraries: vendor.qseecomd exits with status 1 and
+# init then waits for it forever. So make the list again now that /apex is filled.
 umask 022
 if /system/bin/linkerconfig --target /linkerconfig; then
     # Sailfish's own Android programs, such as minisfservice, are in a folder that the
@@ -44,9 +47,9 @@ if /system/bin/linkerconfig --target /linkerconfig; then
     fi
     chmod -R a+rX /linkerconfig
 else
-    echo "Could not update the linker's settings" >&2
+    echo "Could not make the linker's settings" >&2
 fi
 
-# Tell the kernel log what is there
+# Tell systemd's log what is there
 echo "APEX packages: $(ls /apex | tr '\n' ' ')"
 [ -e /apex/com.android.runtime/bin/linker64 ]
