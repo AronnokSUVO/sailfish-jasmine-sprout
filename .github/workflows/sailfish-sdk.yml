@@ -1,0 +1,28 @@
+name: Check the Sailfish SDK
+
+# Installs Jolla's Platform SDK and the phone's build target, then compiles a test program with them.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/install-sailfish-sdk.sh'
+      - '.github/workflows/sailfish-sdk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  sdk:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: List the published SDK files
+        run: |
+          for u in https://releases.sailfishos.org/sdk/installers/ https://releases.sailfishos.org/sdk/targets/; do
+            echo "== $u"
+            curl -fsSL "$u" | grep -oE 'href="[^"]+"' | cut -d'"' -f2 | grep -E '^[0-9]|5\.[12]\.|latest' | sort -V | tail -40 || echo "no listing"
+          done
+      - name: Install the SDK and the target
+        run: scripts/install-sailfish-sdk.sh
