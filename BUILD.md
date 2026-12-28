@@ -19,6 +19,11 @@ The kernel commit is in `manifest/jasmine_sprout.xml`. Add `CONFIG_ONLY=1` in fr
 The `Build Android parts` workflow downloads the source, runs `scripts/prepare-tree.sh` and builds `hybris-hal`.
 It saves the exact source versions it used as `exact-sources.xml`.
 
+## Sailfish SDK (works)
+
+`scripts/install-sailfish-sdk.sh` installs the Platform SDK, tooling and aarch64 target for 5.2.0.23 on x86-64 Linux, then compiles and runs a test program.
+The `Check the Sailfish SDK` workflow runs it on GitHub.
+
 ## Sailfish packages and image (not written yet)
 
-Needs the output of the step above and the Sailfish Platform SDK.
+Needs the output of the Android parts and the SDK.

@@ -20,8 +20,9 @@
 - The build uses empty vendor makefiles. The phone gets the real files from its LineageOS installation.
 - Assumed to be enough for the build. The first hosted build tests this.
 
-## 5. Sailfish 5.2.0.22 first, 2026-12-28
-- Shuvo asked to start with the newest version. It was released to all devices on 2026-10-26 (Reported).
+## 5. Sailfish 5.2.0.23 first, 2026-12-28
+- Shuvo asked to start with the newest version. It was released to all devices on 2026-10-26 (Reported, for 5.2.0.22).
+- Jolla publishes build tools for 5.2.0.23, not 5.2.0.22, and phone packages for both. The port uses 5.2.0.23 throughout.
 - Risk: the reference port reports 5.1.0.11 working, not 5.2. If 5.2 fails to start, 5.1.0.11 is the comparison build.
 
 ## 6. Full builds run on GitHub Actions, 2026-12-28
