@@ -11,7 +11,6 @@
    - Audio: `HYBRIS_USE_VENDOR_NAMESPACE=yes` and `AUDIOSYSTEM_PASSTHROUGH_TYPE=qti` in `/etc/sysconfig/pulseaudio`.
    - Camera: a script that adds `/usr/libexec/droid-hybris/system/bin/` to Android's linker settings.
    - Mobile data: its own `hybris_netd` service. This port uses Jolla's `dummy_netd`, as the 2021 port did.
-   - Wi-Fi and Bluetooth: `rfkill unblock all` before they start.
    - SELinux: loading the vendor policy early, and hiding SELinux from systemd services.
-   - The Wi-Fi interface `wlan1` ignored by the network manager.
 9. **Front camera settings use 2 MP** until the phone reports its real sizes.
+10. **GPS may need up to a minute outdoors for the first fix.** LineageOS's GPS service accepts the time but has no way to take satellite data files from Sailfish. Its own downloader needs Android's network service, which is off.

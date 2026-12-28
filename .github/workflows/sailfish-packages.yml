@@ -15,10 +15,6 @@ on:
       - 'scripts/sailfish-sources.list'
       - '.github/workflows/sailfish-packages.yml'
 
-concurrency:
-  group: sailfish-packages
-  cancel-in-progress: true
-
 permissions:
   contents: read
   actions: read
@@ -26,6 +22,10 @@ permissions:
 jobs:
   packages:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # On the job, not the workflow, so a skipped run does not cancel a real one
+    concurrency:
+      group: sailfish-packages
+      cancel-in-progress: true
     runs-on: ubuntu-22.04
     timeout-minutes: 300
     env:

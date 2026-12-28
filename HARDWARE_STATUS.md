@@ -38,3 +38,20 @@ Read from the phone on 2026-12-28 under stock Android 10 (Verified). They are no
 | Cameras | 4 camera devices, camera service generation 1 |
 | Hall switch | Present |
 | Hardware version | 2.21.0 |
+
+## Wi-Fi, Bluetooth and GPS
+Shuvo asked for these to work in the first build (2026-12-28). The path from driver to app was checked in the sources and in the LineageOS base file. None of it is tested on the phone.
+
+| | Already there | Added on 2026-12-28 |
+| --- | --- | --- |
+| Wi-Fi | Driver in the kernel, starts by itself; vendor files present | Direct links to the driver's settings and address files; `wlan1` ignored; radios unblocked at start |
+| Bluetooth | Kernel options, bluebinder, Android Bluetooth service 1.0 | A script that saves the Bluetooth address, because this phone has no property for it and bluebinder would keep restarting; short retries |
+| GPS | Location provider supports the Android GPS service 2.0 | Current time given to the GPS when online |
+
+All three also need the modem, Bluetooth and vendor partitions, which only mount with the slot A fix.
+
+Checks at the first start:
+1. Wi-Fi: `dmesg | grep -iE 'icnss|wlan'`, then `ip link show wlan0`. Join a 2.4 GHz and a 5 GHz network.
+2. Bluetooth: `systemctl status bluebinder`, then `hciconfig hci0`. Pair a device and play sound.
+3. GPS: outdoors, open a map app and wait up to two minutes.
+4. Repeat all three after sleep and after a restart.

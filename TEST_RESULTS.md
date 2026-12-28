@@ -22,5 +22,7 @@
 | 2026-12-28 | LineageOS 18.1 base file, 2023-12-25 | Pass: made for `jasmine_sprout`, partition checksums match, writes only boot, system and vendor. Android 11, with FPC fingerprint, Novatek panel and speaker amplifier files. Not started on the phone |
 | 2026-12-28 | Hosted package build, run 52258609427 | Failed: the droid-hal package needs Python 2. Fixed by running that script before the SDK |
 | 2026-12-28 | Hosted package build, run 52259270289 | Failed: droid-hal looked for Android's C library in the wrong folder. Fixed with a link |
+| 2026-12-28 | Wi-Fi, Bluetooth and GPS traced through sources and the base file | Four gaps found and fixed (HARDWARE_STATUS.md). Not started on the phone |
+| 2026-12-28 | Bluetooth address script with a real, an empty and a missing address | Pass on the build machine |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.
