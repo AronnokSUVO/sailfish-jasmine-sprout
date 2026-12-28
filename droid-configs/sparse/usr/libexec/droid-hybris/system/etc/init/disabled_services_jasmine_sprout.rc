@@ -13,3 +13,10 @@ service vendor.trust-hal-1-0 /vendor/bin/hw/vendor.lineage.trust@1.0-service_HYB
 
 # Never let Android write to a boot or recovery partition
 service vendor_flash_recovery /vendor/bin/install-recovery.sh_HYBRIS_DISABLED
+
+# PulseAudio loads the audio driver itself. The shared list names this service too, but
+# LineageOS defines it in init.qcom.rc, which is read earlier, so only "override" works.
+# If both run, the kernel mixes up their sound tuning, because it keeps only one set.
+service vendor.audio-hal /vendor/bin/hw/android.hardware.audio.service_HYBRIS_DISABLED
+    override
+    disabled
