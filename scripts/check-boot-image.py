@@ -32,6 +32,7 @@ check("androidboot.usbcontroller=a800000.dwc3" in cmdline, "USB controller named
 unpack = zlib.decompressobj(31)
 kernel = unpack.decompress(img[page:page + ksize])
 check(b"Linux version 4.4.302" in kernel, "kernel is Linux 4.4.302")
+check(b"skip_initramfs\0" not in kernel, "kernel ignores the bootloader's skip_initramfs")
 check(unpack.unused_data[:4] == b"\xd0\x0d\xfe\xed", "device tree follows the kernel")
 check(b"jasmine" in unpack.unused_data.lower() or b"MTP" in unpack.unused_data, "device tree names the board")
 for model in sorted(set(re.findall(rb"Qualcomm Technologies, Inc[^\0]{0,80}", unpack.unused_data))):

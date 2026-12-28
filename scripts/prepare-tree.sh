@@ -14,6 +14,12 @@ git -C device/xiaomi/jasmine_sprout apply "$port/patches/device-xiaomi-jasmine_s
 # Later lines win in a defconfig, so the Sailfish options override LineageOS's.
 cat "$port/kernel/sailfish.config" >> kernel/xiaomi/sdm660/arch/arm64/configs/wayne_defconfig
 
+# The bootloader passes "skip_initramfs", which would start Android from the system
+# partition instead of Sailfish's start image. Rename the option so it is ignored.
+f=kernel/xiaomi/sdm660/init/initramfs.c
+grep -q '__setup("skip_initramfs"' "$f" || { echo "skip_initramfs not found in $f" >&2; exit 1; }
+sed -i 's/__setup("skip_initramfs"/__setup("want_initramfs"/' "$f"
+
 # Insert the phone's partition numbers before the catch-all case.
 f=hybris/hybris-boot/fixup-mountpoints
 n=$(grep -n '^    \*)' "$f" | tail -1 | cut -d: -f1)
