@@ -1,0 +1,43 @@
+# Copies the SELinux files that systemd needs before the vendor partition is there.
+# They must match the Android base on the phone, so they come from the same LineageOS file.
+name: Copy the SELinux files
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHA256: 268a68be988e624078be2dd32fc806d285a1862725bced6d8a238a7eb27128c3
+      NAME: lineage-18.1-20231225-UNOFFICIAL-jasmine_sprout.zip
+      TO: droid-configs/sparse/etc/selinux/minimum
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          mkdir /tmp/base && cd /tmp/base
+          curl -fsSL --retry 4 -o "$NAME" "https://downloads.sourceforge.net/project/lineageos-jasmine-sprout/$NAME"
+          echo "$SHA256  $NAME" | sha256sum -c
+      - name: Copy
+        run: |
+          python3 -I scripts/check-android-base.py "/tmp/base/$NAME" /tmp/base/out system vendor
+          cd /tmp/base/out && mkdir s v
+          sudo mount -o ro,loop system.img s
+          sudo mount -o ro,loop vendor.img v
+          # The ready-made policy is only valid for the system it was built with
+          sudo cmp v/etc/selinux/precompiled_sepolicy.plat_sepolicy_and_mapping.sha256 s/system/etc/selinux/plat_sepolicy_and_mapping.sha256
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p "$TO/policy" "$TO/contexts/files"
+          sudo cat /tmp/base/out/v/etc/selinux/precompiled_sepolicy > "$TO/policy/policy.30"
+          sudo cat /tmp/base/out/v/etc/selinux/vendor_file_contexts > "$TO/contexts/files/file_contexts"
+          python3 -c 'import struct,sys; d=open(sys.argv[1],"rb").read(); n=struct.unpack("<I",d[4:8])[0]; v=struct.unpack("<I",d[8+n:12+n])[0]; print("policy version",v); sys.exit(v!=30)' "$TO/policy/policy.30"
+          sha256sum "$TO/policy/policy.30" "$TO/contexts/files/file_contexts"
+      - name: Save
+        run: |
+          git config user.name Shuvo
+          git config user.email AronnokShuvo@users.noreply.github.com
+          git add "$TO"
+          git diff --cached --quiet || git commit -m "Add the SELinux files from the LineageOS 18.1 base [skip ci]"
+          git push
