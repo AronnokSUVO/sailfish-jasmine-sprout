@@ -10,7 +10,7 @@ Last session: 2026-12-28
 - Mi A2 packages, device patches and hosted build written
 
 ## Waiting on Shuvo
-- A second copy of the phone backup on another disk
+- Phone connected to the Mac, so its personal files can be copied. The partition backup stays on the Mac only (Shuvo, 2026-12-28)
 
 ## Next
 1. Run the hosted Android build and fix what fails
