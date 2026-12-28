@@ -82,7 +82,7 @@ Read on stock Android 10 over USB. No photos were taken. LineageOS may differ, s
 | Part | Finding |
 | --- | --- |
 | Main camera (ID 0) | Opened in photo and video mode. Up to 4000x3000 and 4K video, autofocus |
-| Front camera (ID 1) | Not opened. Lists photos to 5184x3880 (16:9 to 5184x2916), video to 4096x2160, fixed focus |
+| Front camera (ID 1) | Opened, no fault found; 5184x3880 photo size in use. Lists photos to 5184x3880 (16:9 to 5184x2916), video to 4096x2160, fixed focus |
 | Rear camera IDs 2 and 3 | 3 is the portrait camera and opened. 2 was never opened |
 | Camera interface | HAL3 is off on stock and on in LineageOS |
 | Screen | 1080x2160 at 60 Hz, 403 dpi, no cutout, HDR or wide colour. 1 of 371 frame intervals late while scrolling |
