@@ -11,6 +11,7 @@ on:
       - 'kernel/**'
       - 'rpm/**'
       - 'scripts/prepare-tree.sh'
+      - 'scripts/pack-android-parts.sh'
       - '.github/workflows/android-parts.yml'
 
 concurrency:
@@ -90,6 +91,18 @@ jobs:
           path: |
             build.log
             exact-sources.xml
+          if-no-files-found: ignore
+
+      - name: Pack the parts that Sailfish needs
+        run: scripts/pack-android-parts.sh "$ANDROID_ROOT" "$GITHUB_WORKSPACE/android-parts.tar.zst"
+
+      - name: Keep the parts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-parts
+          path: android-parts.tar.zst
+          compression-level: 0
           if-no-files-found: ignore
 
       - name: Keep the boot image

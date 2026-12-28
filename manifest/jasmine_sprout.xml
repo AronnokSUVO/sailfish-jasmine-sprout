@@ -11,4 +11,7 @@
   <project path="packages/resources/devicesettings" name="LineageOS/android_packages_resources_devicesettings" revision="16b2d48fa1f44181990a313195c6e6037011369c" upstream="lineage-18.1" />
   <project path="external/libhybris" name="mer-hybris/libhybris" revision="2b39e63191ad931a8440517f232a5f03beb692d3" upstream="master" sync-s="true" />
   <project path="rpm/dhd" name="mer-hybris/droid-hal-device" revision="775f6c05123ca7e58422df1fcfd51943eb56920f" upstream="master" />
+  <!-- Same droidmedia commit as in scripts/sailfish-sources.list. -->
+  <extend-project name="sailfishos/droidmedia" revision="05f1439f4746fb75e75bfdf92b2955c12fed5364" />
+  <extend-project name="mer-hybris/hybris-boot" revision="a456e5c89d1110da18314dc1f7a4b5712fc5279c" />
 </manifest>
