@@ -7,6 +7,6 @@
 | 2026-12-28 | Kernel options against `mer_verify_kernel_config` | No errors; warnings for optional features |
 | 2026-12-28 | Kernel compile, 4.4.302, with the `sdm660-mtp-jasmine` device tree | Pass. Not started on the phone |
 | 2026-12-28 | `prepare-tree.sh` on a partial source tree | Pass. Upstream hybris patches were not included |
-| 2026-12-28 | Hosted Android build | Not run |
+| 2026-12-28 | Hosted Android build, run 52230159426 | Failed during download: a leftover submodule link in Android's pybind11 no longer exists. Fixed by not fetching every project's submodules |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.

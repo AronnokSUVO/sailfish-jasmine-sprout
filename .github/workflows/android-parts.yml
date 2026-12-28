@@ -54,12 +54,16 @@ jobs:
           repo init -q -u https://github.com/mer-hybris/android.git -b hybris-18.1 --depth=1
           mkdir -p .repo/local_manifests
           cp "$GITHUB_WORKSPACE/manifest/jasmine_sprout.xml" .repo/local_manifests/
-          repo sync -q -c -j8 --no-clone-bundle --no-tags --fetch-submodules --fail-fast
+          repo sync -q -c -j8 --no-clone-bundle --no-tags --fail-fast
           repo manifest -r -o "$GITHUB_WORKSPACE/exact-sources.xml"
           du -sh "$ANDROID_ROOT"; df -h /
 
       - name: Apply the port
-        run: scripts/prepare-tree.sh "$ANDROID_ROOT"
+        run: |
+          scripts/prepare-tree.sh "$ANDROID_ROOT"
+          # The Git history is no longer needed, and the build needs the space.
+          rm -rf "$ANDROID_ROOT/.repo/projects" "$ANDROID_ROOT/.repo/project-objects"
+          df -h /
 
       - name: Build
         run: |
