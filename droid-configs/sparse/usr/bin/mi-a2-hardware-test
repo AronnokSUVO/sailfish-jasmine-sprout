@@ -1,0 +1,99 @@
+#!/bin/bash
+# Hardware test for the Mi A2 under Sailfish OS. Run it as root: devel-su mi-a2-hardware-test
+#   (no option)  checks every part by itself, and changes nothing
+#   --hands      then also asks you to touch, cover, move and listen
+# Prints a result per part and saves them to /home/defaultuser/Documents/hardware-test.txt.
+# The report leaves out network names, addresses, phone numbers and location.
+[ "$(id -u)" = 0 ] || { echo "Run as root: devel-su $0 $*"; exit 1; }
+root=${TEST_ROOT:-}
+report=${REPORT:-/home/defaultuser/Documents/hardware-test.txt}
+mkdir -p "$(dirname "$report")"; : > "$report"
+fails=0
+result() { printf '%-5s %-22s %s\n' "$1" "$2" "$3" | tee -a "$report"; [ "$1" != FAIL ] || fails=$((fails + 1)); }
+check() { local name=$1 detail=$2; shift 2; if "$@" >/dev/null 2>&1; then result ok "$name" "$detail"; else result FAIL "$name" "$detail"; fi; }
+has() { [ -e "$root$1" ]; }
+input() { grep -q "Name=\"$1" "$root/proc/bus/input/devices"; }
+running() { systemctl is-active --quiet "$1"; }
+hal() { /usr/bin/getprop | grep -qE "init\.svc\.[^]]*$1[^]]*\]: \[running\]"; }
+sensor() { dbus-send --system --print-reply --dest=com.nokia.SensorService /SensorManager local.SensorManager.loadPlugin "string:$1" | grep -q 'boolean true'; }
+user() { su defaultuser -c "XDG_RUNTIME_DIR=/run/user/100000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/100000/dbus/user_bus_socket $*"; }
+
+{ echo "Mi A2 hardware test, $(date '+%Y-%m-%d %H:%M')"; grep VERSION_ID "$root/etc/os-release"; uname -r; echo; } | tee -a "$report"
+
+echo "Base" | tee -a "$report"
+for m in /vendor /vendor/firmware_mnt /vendor/bt_firmware /vendor/dsp /mnt/vendor/persist; do
+  check "partition" "$m" grep -q " $m " "$root/proc/mounts"
+done
+check "Android services" droid-hal-init running droid-hal-init
+
+echo "Screen and input" | tee -a "$report"
+check "screen" "composer service" hal composer
+check "touch" "Novatek" input NVTCapacitiveTouchScreen
+check "double tap" "/sys/touchpanel/double_tap" has /sys/touchpanel/double_tap
+check "power, volume down" qpnp_pon input qpnp_pon
+check "volume up" gpio-keys input gpio-keys
+check "lid sensor" hall-switch-input input hall-switch-input
+check "headset socket" "over USB-C" input "sdm660-snd-card.*Headset Jack"
+
+echo "Sensors" | tee -a "$report"
+check "sensor service" sensorfwd running sensorfwd
+for s in accelerometer gyroscope magnetometer compass als proximity orientation rotation stepcounter; do
+  check "$s" "opened by Sailfish" sensor "${s}sensor"
+done
+
+echo "Lights, vibration, battery" | tee -a "$report"
+check "backlight" lcd-backlight has /sys/class/leds/lcd-backlight/brightness
+check "notification light" white has /sys/class/leds/white/brightness
+check "vibration" qpnp-haptic has /sys/class/timed_output/vibrator/enable
+if capacity=$(cat "$root/sys/class/power_supply/battery/capacity" 2>/dev/null); then
+  result ok battery "$capacity%, $(cat "$root/sys/class/power_supply/battery/status")"
+else result FAIL battery "no reading"; fi
+
+echo "Radios" | tee -a "$report"
+check "Wi-Fi" wlan0 has /sys/class/net/wlan0
+check "Bluetooth bridge" bluebinder running bluebinder
+check "Bluetooth" hci0 has /sys/class/bluetooth/hci0
+check "GPS" "Android GPS service" hal gnss
+check "modem" "Android radio service" hal ril
+modems=$(dbus-send --system --print-reply --dest=org.ofono / org.ofono.Manager.GetModems 2>/dev/null | grep -c 'object path "/ril_')
+if [ "$modems" = 2 ]; then result ok "SIM slots" "2 found"; else result FAIL "SIM slots" "$modems of 2 found"; fi
+
+echo "Sound, cameras, fingerprint" | tee -a "$report"
+check "sound card" sdm660 grep -qi sdm660 "$root/proc/asound/cards"
+if user pactl list short sinks 2>/dev/null | grep -qi droid; then result ok "sound output" "through PulseAudio"; else result FAIL "sound output" "through PulseAudio"; fi
+check "camera" "Android camera service" hal camera-provider
+check "camera bridge" minimediaservice hal minimedia
+check "fingerprint" "Android service" hal fps_hal
+check "fingerprint bridge" sailfish-fpd running sailfish-fpd
+check "infrared" "service only, no Sailfish app yet" hal ir-hal
+
+# Asks for an action, then waits up to 15 seconds for an input event of the given kind.
+event() {
+  local name=$1 device=$2 ask=$3 node
+  node=$(awk -v d="$device" '/^N:/{f=index($0,"\"" d)} f&&/^H:/{if(match($0,/event[0-9]+/)){print substr($0,RSTART,RLENGTH);exit}}' "$root/proc/bus/input/devices")
+  [ -n "$node" ] || { result FAIL "$name" "no input device"; return; }
+  echo ">> $ask"
+  if [ "$(timeout 15 dd if=/dev/input/$node bs=24 count=1 2>/dev/null | wc -c)" = 24 ]; then result ok "$name" "reacted"; else result FAIL "$name" "nothing in 15 seconds"; fi
+}
+ask() { local a; read -r -p ">> $2 [y/n] " a; case $a in y*) result ok "$1" "seen by you";; *) result FAIL "$1" "not seen by you";; esac; }
+
+if [ "${1:-}" = --hands ]; then
+  echo "With your help" | tee -a "$report"
+  event "touch" NVTCapacitiveTouchScreen "Touch the screen"
+  event "volume up" gpio-keys "Press volume up"
+  event "volume down" qpnp_pon "Press volume down"
+  event "lid sensor" hall-switch-input "Hold a magnet to the screen edge, or wait to skip"
+  echo 400 > /sys/class/timed_output/vibrator/enable 2>/dev/null; ask "vibration" "Did the phone vibrate?"
+  led=/sys/class/leds/white/brightness; old=$(cat $led 2>/dev/null); echo 255 > $led 2>/dev/null
+  ask "notification light" "Is the light above the screen on?"; echo "${old:-0}" > $led 2>/dev/null
+  user dbus-send --session --print-reply --dest=org.sailfish.flashlight.provider /org/sailfish/flashlight/provider org.sailfish.flashlight.provider.toggleFlashlight >/dev/null 2>&1
+  ask "torch" "Is the camera light on?"
+  user dbus-send --session --print-reply --dest=org.sailfish.flashlight.provider /org/sailfish/flashlight/provider org.sailfish.flashlight.provider.toggleFlashlight >/dev/null 2>&1
+fi
+
+{ echo; echo "Failed: $fails"
+  echo "Test by hand: calls, texts and data with a SIM, microphones, all cameras and video, Bluetooth sound,"
+  echo "GPS outdoors, fingerprint unlock, USB devices, and everything again after sleep and a restart."; } | tee -a "$report"
+chown defaultuser: "$report" 2>/dev/null
+echo "Saved: $report"
+exit $((fails > 0))

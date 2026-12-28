@@ -69,7 +69,8 @@ Requires: ofono-ril-binder-plugin
 # Stands in for Android's netd, which Qualcomm's data service expects
 Requires: dummy_netd
 
-# Torch
+# Torch: the switch, and the service that turns on the camera flash
+Requires: droidmedia-flashlight
 Requires: jolla-settings-system-flashlight
 
 # Fingerprint (Android fingerprint service 2.1)

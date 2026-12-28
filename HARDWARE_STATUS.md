@@ -25,19 +25,39 @@ files and the LineageOS 18.1 kernel source. Many parts have several suppliers, s
 
 The stock `/vendor` was read on 2026-12-28. LineageOS 18.1's versions may differ.
 
-## Parts in this phone
-Read from the phone on 2026-12-28 under stock Android 10 (Verified). They are not tested under Sailfish.
+## Hardware test on this phone, stock Android 10, 2026-12-28
+Read over USB without changing anything (Verified, except where marked). Shuvo reports that everything works in Android (Reported). The Sailfish column says what the port contains. None of it is tested under Sailfish.
 
-| Part | Found |
-| --- | --- |
-| Touch | Novatek |
-| Fingerprint | FPC, Android fingerprint service 2.1 |
-| Accelerometer, gyroscope | BMI120 |
-| Compass | AK09918 |
-| Light, proximity | LTR578 |
-| Cameras | 4 camera devices, camera service generation 1 |
-| Hall switch | Present |
-| Hardware version | 2.21.0 |
+| Part | Found on the phone | Seen working | In Sailfish |
+| --- | --- | --- | --- |
+| Screen | 1080 x 2160, 60 Hz, Adreno 512 | Yes | hwcomposer, libhybris |
+| Touch | Novatek, 10 fingers | Listed | Kernel input; double tap to wake can be switched on |
+| Keys | Power, volume, camera focus code | Listed | Kernel input, MCE |
+| Lid sensor | hall-switch-input | Listed | Kernel input, MCE |
+| Accelerometer, gyroscope | Bosch BMI120, up to 400 Hz | Yes | sensorfw |
+| Compass | AKM AK09918 | Listed | sensorfw |
+| Proximity | LiteOn LTR578 | Yes | sensorfw |
+| Light | LiteOn LTR578 | Listed | sensorfw |
+| Step counter | Qualcomm sensor service | Listed | sensorfw; was not connected, fixed |
+| Vibration | qpnp-haptic | Log entries | ngfd |
+| Notification light | White | Not readable | MCE, white light |
+| Battery | 100%, 31 C, health good | Yes | Kernel, MCE |
+| Main camera | 12 MP photos, 4K video, all focus modes | Listed | droidmedia; the port's sizes match |
+| Front camera, two extra rear cameras | IDs 1, 2 and 3 | Listed | droidmedia; front sizes not yet known |
+| Torch | Flash on every camera | Listed | Switch in Settings; its service was missing, added |
+| Speaker | One TI TAS2557, mono | Listed | Kernel driver, PulseAudio |
+| Microphones, earpiece, headset | Two microphones | Listed | PulseAudio |
+| Fingerprint | FPC, service 2.1 | Yes | sailfish-fpd |
+| Wi-Fi | 5 GHz 802.11ac | Yes | ConnMan |
+| Bluetooth | Service 1.0 | Was off | bluebinder |
+| GPS | Service 2.0 | No fix during the test | geoclue |
+| Two SIM slots | Both empty, radio service 1.4 | Not testable without a SIM | oFono |
+| Infrared | Service 1.0 | Not fired | Android service runs; no Sailfish app uses it yet |
+| USB | Charges, host and device roles | Yes | usb-moded |
+| FM radio | Service present, not offered by Android | No | Not planned |
+| NFC | Not fitted | | None |
+
+On Sailfish, `devel-su mi-a2-hardware-test` checks every part and saves a report. With `--hands` it also asks for a few actions.
 
 ## Wi-Fi, Bluetooth and GPS
 Shuvo asked for these to work in the first build (2026-12-28). The path from driver to app was checked in the sources and in the LineageOS base file. None of it is tested on the phone.

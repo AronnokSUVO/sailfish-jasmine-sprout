@@ -24,5 +24,7 @@
 | 2026-12-28 | Hosted package build, run 52259270289 | Failed: droid-hal looked for Android's C library in the wrong folder. Fixed with a link |
 | 2026-12-28 | Wi-Fi, Bluetooth and GPS traced through sources and the base file | Four gaps found and fixed (HARDWARE_STATUS.md). Not started on the phone |
 | 2026-12-28 | Bluetooth address script with a real, an empty and a missing address | Pass on the build machine |
+| 2026-12-28 | Hardware and sensor test on the phone, stock Android 10, over USB | No faults found. Several parts were only listed, not exercised (HARDWARE_STATUS.md) |
+| 2026-12-28 | Sailfish hardware test script with made-up device files | Pass: reports present and missing parts correctly. Not run on Sailfish |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.
