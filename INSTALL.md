@@ -1,0 +1,36 @@
+# Install Sailfish OS on the Mi A2
+
+Not run yet. **This erases the phone.** Only for Xiaomi Mi A2 (`jasmine_sprout`), bootloader unlocked, slot A active. Flash nothing without Shuvo's explicit approval.
+
+## Files
+| File | From |
+| --- | --- |
+| `system.img`, `vendor.img` | The LineageOS zip in DECISIONS.md 10, unpacked with `scripts/check-android-base.py ZIP OUT system vendor` |
+| `sailfishos-jasmine_sprout-release-5.2.0.23.zip` | The `sailfish-image` download of a `Build Sailfish image` run whose `Check the image` run passed. Compare it with `SHA256SUMS` |
+| TWRP image | Only started, never flashed |
+
+Do not install the LineageOS zip itself in TWRP: phones with two slots install it to the slot that is not in use, and this port needs it in slot A.
+
+## Before
+1. The slot A backup of `boot`, `system` and `vendor` is complete and its checksums match.
+2. `fastboot getvar product` says `jasmine_sprout`, `fastboot getvar current-slot` says `a`.
+3. `system_a` is at least 3,221,225,472 bytes and `vendor_a` at least 2,147,483,648 bytes.
+
+## Steps
+1. `fastboot flash system_a system.img`
+2. `fastboot flash vendor_a vendor.img`
+3. `fastboot boot twrp.img`
+4. `adb shell twrp format data`, then check that `/data` is mounted as ext4.
+5. `adb shell twrp sideload`, then `adb sideload sailfishos-jasmine_sprout-release-5.2.0.23.zip`. It writes `boot_a` and unpacks Sailfish to `/data/.stowaways/sailfishos`.
+6. Before restarting, compare `boot_a` with `hybris-boot.img` from the zip, and check that `/data/.stowaways/sailfishos/etc/os-release` says 5.2.0.23.
+7. Restart. Watch for the USB network connection on the Mac. If the start stops early, `telnet 192.168.2.15 2323` (or port 23) gives the log.
+8. When Sailfish is running: `devel-su mi-a2-hardware-test`, then `--hands`.
+
+No bootloader or modem partition is written. Slot B is not touched.
+
+## Way back to stock Android
+1. Hold power and volume down until fastboot appears.
+2. Flash `boot_a`, `system_a` and `vendor_a` from the slot A backup.
+3. `fastboot boot twrp.img`, then `adb shell twrp format data`, and restart.
+
+Android then starts as a new phone. The photos and files that were copied to the Mac can be copied back. Never flash older bootloader or modem firmware (rollback index 1).

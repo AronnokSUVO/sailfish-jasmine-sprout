@@ -29,7 +29,7 @@ The `Check the Sailfish SDK` workflow runs it on GitHub.
 The `Build Sailfish packages` workflow takes the newest saved Android parts, installs the SDK and runs `scripts/build-sailfish-packages.sh`. It takes about 25 minutes.
 Package sources are pinned in `scripts/sailfish-sources.list`.
 
-## Image (not run yet)
+## Image
 
 The `Build Sailfish image` workflow starts after a successful package build and runs `scripts/build-sailfish-image.sh`. It can also be started alone, and then uses the newest saved packages.
-The result is the `sailfish-image` download: a zip for TWRP, its package list and `SHA256SUMS`.
+The result is the `sailfish-image` download: a zip for TWRP, its package list and `SHA256SUMS`. `Check the image` then looks inside it. INSTALL.md has the install steps.

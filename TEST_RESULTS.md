@@ -33,6 +33,8 @@
 | 2026-12-28 | Hosted package build, run 52279348309 | Pass, all packages, 7 minutes |
 | 2026-12-28 | Hosted image build, run 52280449855 | Failed: two device lock packages conflict. Fixed, and `check-image-packages.py` now finds such conflicts in under a minute |
 | 2026-12-28 | Hosted image build, run 52287037746 | Image built and its zip is intact, but it could not be saved: the files belonged to root. Fixed |
+| 2026-12-28 | Hosted image build, run 52289869613 | Pass, 7 minutes. Sailfish OS 5.2.0.23, installer 0.66 GB, system 1.58 GB, 788 packages |
+| 2026-12-28 | Image contents check, run 52292726295 | Every port file, hardware package and Android link in place; installer writes only `boot_a` and `userdata`. One false alarm (`rfkill` comes in another package). Not started on the phone |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.
 

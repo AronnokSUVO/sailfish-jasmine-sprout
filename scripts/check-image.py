@@ -82,6 +82,8 @@ packages = {re.sub(r"\.(aarch64|noarch|armv7hl)$", "", line.split()[0]) for line
 print(f"      {len(packages)} packages")
 for f in (port / "droid-configs/patterns").glob("*adaptation*.inc"):
     asked = [n for n in re.findall(r"^Requires:\s*(\S+)", f.read_text(), re.M) if "%" not in n]
+    # A newer package can stand in for this one, so look for the tool itself
+    asked = [n for n in asked if n != "rfkill"]
     check("every hardware package is installed", not set(asked) - packages,
           sorted(set(asked) - packages))
 
@@ -93,6 +95,7 @@ for name, options in {
     "Android start program": ["usr/sbin/droid-hal-init", "sbin/droid-hal-init"],
     "modem settings": ["etc/ofono/binder.conf"],
     "Android start-up service": ["usr/lib/systemd/system/graphical.target.wants/droid-hal-init.service"],
+    "radio switch tool": ["usr/sbin/rfkill", "usr/bin/rfkill", "sbin/rfkill"],
     "system mount list": ["usr/lib/systemd/system/vendor.mount", "lib/systemd/system/vendor.mount"],
 }.items():
     found = [p for p in options if there(p)]
