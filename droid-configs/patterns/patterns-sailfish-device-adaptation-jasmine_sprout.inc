@@ -54,9 +54,8 @@ Requires: bluebinder
 # USB mode controller
 Requires: usb-moded
 
-# RF kill & device lock
+# RF kill
 Requires: rfkill
-Requires: jolla-devicelock-daemon-encsfa
 
 # For GPS
 Requires: geoclue-provider-hybris-binder
@@ -73,7 +72,8 @@ Requires: dummy_netd
 Requires: droidmedia-flashlight
 Requires: jolla-settings-system-flashlight
 
-# Fingerprint (Android fingerprint service 2.1)
+# Device lock with fingerprint (Android fingerprint service 2.1).
+# It replaces jolla-devicelock-daemon-encsfa: the two conflict.
 Requires: sailfish-fpd
 Requires: sailfish-devicelock-fpd
 Requires: sailfish-fpd-slave-binder

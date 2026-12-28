@@ -30,6 +30,8 @@
 | 2026-12-28 | Android parts, run 52260221051 | Built in about 1 h 30 min |
 | 2026-12-28 | Port check on those parts, run 52274848114 | Pass: boot image, packages, and slot A names for system, vendor, modem, bluetooth and dsp |
 | 2026-12-28 | Hosted package build, run 52274683738 | Every package built, including the camera library. Stopped at the version package: two packages contained `/etc/ofono/binder.conf`. Fixed |
+| 2026-12-28 | Hosted package build, run 52279348309 | Pass, all packages, 7 minutes |
+| 2026-12-28 | Hosted image build, run 52280449855 | Failed: two device lock packages conflict. Fixed, and `check-image-packages.py` now finds such conflicts in under a minute |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.
 
