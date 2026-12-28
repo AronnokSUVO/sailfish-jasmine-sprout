@@ -1,0 +1,36 @@
+name: Check the port
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'droid-configs/patterns/**'
+      - 'scripts/check-*'
+      - '.github/workflows/check-port.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  packages:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check-package-names.py 5.2.0.23 '^ofono' 'netd' 'fpd' 'connman-plugin' 'flashlight' 'fake-crypt' 'encryption' 'vibrator' 'gst.*droid|gmp-droid' 'waydroid|appsupport|aliendalvik' 'content-graphics-z' 'usb-moded' 'libngf|qtfeedback' 'libgbinder$' 'generic-evdev' 'nfcd' 'geoclue-provider'
+
+  boot-image:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the Android parts
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=android-parts&per_page=1" --jq '.artifacts[0].workflow_run.id')
+          gh run download "$id" -n android-parts -D /tmp/parts
+          mkdir /tmp/tree && tar --zstd -xf /tmp/parts/android-parts.tar.zst -C /tmp/tree
+      - run: python3 scripts/check-boot-image.py /tmp/tree

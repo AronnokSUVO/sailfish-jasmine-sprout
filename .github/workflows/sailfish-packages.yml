@@ -44,6 +44,17 @@ jobs:
           tar --zstd -xf /tmp/parts/android-parts.tar.zst -C "$ANDROID_ROOT"
           rm -rf /tmp/parts
 
+      - name: Prepare Android's user list
+        run: |
+          # The droid-hal package runs this Python 2 script, and the Sailfish SDK has no Python 2.
+          # Run it here, and let the package read the saved result.
+          sudo apt-get install -y -qq python2 >/dev/null
+          cd "$ANDROID_ROOT"
+          gen=build/make/tools/fs_config/fs_config_generator.py
+          python2 "$gen" aidarray system/core/libcutils/include/private/android_filesystem_config.h > "$gen.out"
+          grep -q AID_ "$gen.out" && wc -l "$gen.out"
+          printf '#!/bin/sh\ncat "$0.out"\n' > "$gen"
+
       - name: Install the Sailfish SDK
         run: scripts/install-sailfish-sdk.sh
 
