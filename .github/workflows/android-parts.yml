@@ -1,0 +1,82 @@
+name: Build Android parts
+
+# Stage 1: kernel, boot image and the Android libraries that Sailfish runs on.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  hybris-hal:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    env:
+      ANDROID_ROOT: /home/runner/hadk
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af >/dev/null
+          df -h /
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bc bison build-essential ccache cpio curl flex g++-multilib gcc-multilib \
+            git-lfs gnupg gperf imagemagick lib32z1-dev libncurses5 libssl-dev libxml2 libxml2-utils lzop \
+            python2 python3 rsync unzip xsltproc zip zlib1g-dev
+          mkdir -p ~/bin
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o ~/bin/repo
+          chmod +x ~/bin/repo
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Download source code
+        run: |
+          git config --global user.name "Port build"
+          git config --global user.email "build@localhost"
+          mkdir -p "$ANDROID_ROOT" && cd "$ANDROID_ROOT"
+          repo init -q -u https://github.com/mer-hybris/android.git -b hybris-18.1 --depth=1
+          mkdir -p .repo/local_manifests
+          cp "$GITHUB_WORKSPACE/manifest/jasmine_sprout.xml" .repo/local_manifests/
+          repo sync -q -c -j8 --no-clone-bundle --no-tags --fetch-submodules --fail-fast
+          repo manifest -r -o "$GITHUB_WORKSPACE/exact-sources.xml"
+          du -sh "$ANDROID_ROOT"; df -h /
+
+      - name: Apply the port
+        run: scripts/prepare-tree.sh "$ANDROID_ROOT"
+
+      - name: Build
+        run: |
+          cd "$ANDROID_ROOT"
+          set +u
+          source build/envsetup.sh
+          breakfast lineage_jasmine_sprout-userdebug
+          set -o pipefail
+          export TEMPORARY_DISABLE_PATH_RESTRICTIONS=true
+          make -j4 hybris-hal droidmedia 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+
+      - name: Report sizes
+        if: always()
+        run: |
+          df -h /
+          du -sh "$ANDROID_ROOT/out" || true
+          ls -la "$ANDROID_ROOT"/out/target/product/jasmine_sprout/*.img || true
+
+      - name: Keep the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            build.log
+            exact-sources.xml
+          if-no-files-found: ignore
+
+      - name: Keep the boot image
+        uses: actions/upload-artifact@v4
+        with:
+          name: hybris-boot
+          path: /home/runner/hadk/out/target/product/jasmine_sprout/hybris-boot.img
+          if-no-files-found: error

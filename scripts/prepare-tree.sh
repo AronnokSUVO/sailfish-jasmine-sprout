@@ -1,0 +1,33 @@
+#!/bin/bash
+# Applies this port to a synced hybris-18.1 tree.
+# Usage: prepare-tree.sh ANDROID_ROOT
+set -euo pipefail
+port=$(cd "$(dirname "$0")/.." && pwd)
+cd "$1"
+[ -d kernel/xiaomi/sdm660 ] && [ -d hybris/hybris-boot ] || { echo "Not a synced tree: $1" >&2; exit 1; }
+[ ! -e .sailfish-port-applied ] || { echo "The port is already applied to this tree." >&2; exit 1; }
+
+hybris-patches/apply-patches.sh --mb
+git -C device/xiaomi/sdm660-common apply "$port/patches/device-xiaomi-sdm660-common.patch"
+git -C device/xiaomi/jasmine_sprout apply "$port/patches/device-xiaomi-jasmine_sprout.patch"
+
+# Later lines win in a defconfig, so the Sailfish options override LineageOS's.
+cat "$port/kernel/sailfish.config" >> kernel/xiaomi/sdm660/arch/arm64/configs/wayne_defconfig
+
+# Insert the phone's partition numbers before the catch-all case.
+f=hybris/hybris-boot/fixup-mountpoints
+n=$(grep -n '^    \*)' "$f" | tail -1 | cut -d: -f1)
+[ -n "$n" ] || { echo "Could not find where to add the partitions in $f" >&2; exit 1; }
+sed -i "$((n - 1))r $port/patches/fixup-mountpoints.jasmine_sprout" "$f"
+bash -n "$f"
+
+# The phone gets its closed-source drivers from the installed LineageOS 18.1,
+# so the build only needs these makefiles to exist.
+for d in jasmine_sprout wayne-common sdm660-common; do
+  mkdir -p "vendor/xiaomi/$d"
+  touch "vendor/xiaomi/$d/BoardConfigVendor.mk" "vendor/xiaomi/$d/$d-vendor.mk"
+done
+
+cp "$port/rpm/droid-hal-jasmine_sprout.spec" rpm/
+touch .sailfish-port-applied
+echo "Port applied."
