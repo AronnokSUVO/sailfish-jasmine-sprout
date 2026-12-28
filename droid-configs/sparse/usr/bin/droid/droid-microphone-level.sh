@@ -18,7 +18,9 @@ grep -q " $list " /proc/mounts && exit 0
 [ -f "$list" ] || { echo "$list is missing" >&2; exit 1; }
 
 sed "/<path name=\"camcorder-mic\">/,/<\/path>/ s|<path name=\"handset-mic\" */>|&\n$line|" "$list" > "$new" || exit 1
-if [ "$(diff "$list" "$new" | grep -c '^>')" != 1 ] || diff "$list" "$new" | grep -q '^<'; then
+# Exactly this one line must be new, and everything else unchanged
+if [ "$(grep -cxF "$line" "$new")" != "$(($(grep -cxF "$line" "$list") + 1))" ] ||
+   ! sed "/<path name=\"camcorder-mic\">/,/<\/path>/ { /\"DEC1 Volume\"/d; }" "$new" | cmp -s - "$list"; then
     echo "The list of sound paths is not the expected one; the level stays as it is" >&2
     rm -f "$new"
     exit 1
