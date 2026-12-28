@@ -17,5 +17,5 @@ Last session: 2026-12-28
 
 ## Next
 1. Rebuild the Android parts with the slot A fix, and get the Sailfish package build through
-2. Write the image build
+2. Get the image build through (written, not run yet)
 3. Before the first install: Shuvo's explicit approval. It erases all storage on the phone

@@ -85,3 +85,11 @@ jobs:
           name: sailfish-packages
           path: /home/runner/hadk/droid-local-repo/jasmine_sprout/*.rpm
           if-no-files-found: error
+
+      - name: Keep the image
+        uses: actions/upload-artifact@v4
+        with:
+          name: sailfish-image
+          path: /home/runner/hadk/image/
+          compression-level: 0
+          if-no-files-found: error

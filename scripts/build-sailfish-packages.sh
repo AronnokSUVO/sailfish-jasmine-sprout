@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the Mi A2 packages. Runs inside the Platform SDK, on unpacked Android parts.
+# Builds the Mi A2 packages and the installable image. Runs inside the Platform SDK, on unpacked Android parts.
 # Usage: build-sailfish-packages.sh ANDROID_ROOT
 # Finished packages end up in ANDROID_ROOT/droid-local-repo/jasmine_sprout.
 set -euo pipefail
@@ -51,5 +51,17 @@ while read -r -u 3 name url commit folder specs; do
 done 3< <(grep -v '^#' "$port/scripts/sailfish-sources.list")
 build --offline --gg
 build --offline --version
+
+# The installable image: all packages, Jolla's and these, in one zip for TWRP
+export EXTRA_NAME=
+build --mic
+zip=$(ls -t SailfishOS*-$DEVICE/*.zip | head -1)
+unzip -tq "$zip"
+unzip -p "$zip" META-INF/com/google/android/updater-script > /tmp/updater-script
+grep -q 'jasmine_sprout' /tmp/updater-script && ! grep -q '%[A-Z_]*%' /tmp/updater-script ||
+  { echo "The installer script is not complete." >&2; exit 1; }
+mkdir -p image
+mv "$zip" SailfishOS*-$DEVICE/*.packages image/
+(cd image && sha256sum *.zip | tee SHA256SUMS && ls -lh)
 
 ls -1 droid-local-repo/$DEVICE/*.rpm
