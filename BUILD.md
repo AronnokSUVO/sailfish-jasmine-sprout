@@ -24,11 +24,12 @@ It saves the exact source versions it used as `exact-sources.xml`.
 `scripts/install-sailfish-sdk.sh` installs the Platform SDK, tooling and aarch64 target for 5.2.0.23 on x86-64 Linux, then compiles and runs a test program.
 The `Check the Sailfish SDK` workflow runs it on GitHub.
 
-## Sailfish packages (not run yet)
+## Sailfish packages
 
-The `Build Sailfish packages` workflow takes the newest saved Android parts, installs the SDK and runs `scripts/build-sailfish-packages.sh`.
+The `Build Sailfish packages` workflow takes the newest saved Android parts, installs the SDK and runs `scripts/build-sailfish-packages.sh`. It takes about 25 minutes.
 Package sources are pinned in `scripts/sailfish-sources.list`.
 
-## Image (not written yet)
+## Image (not run yet)
 
-Needs the packages above.
+The `Build Sailfish image` workflow starts after a successful package build and runs `scripts/build-sailfish-image.sh`. It can also be started alone, and then uses the newest saved packages.
+The result is the `sailfish-image` download: a zip for TWRP, its package list and `SHA256SUMS`.
