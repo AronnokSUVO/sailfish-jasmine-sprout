@@ -11,5 +11,6 @@
 | 2026-12-28 | Bootloader check | Unlocked, critical unlocked, rollback index 1, running slot A |
 | 2026-12-28 | Port partition numbers against the phone | Pass: every entry matches |
 | 2026-12-28 | Hosted Android build, run 52230159426 | Failed during download: a leftover submodule link in Android's pybind11 no longer exists. Fixed by not fetching every project's submodules |
+| 2026-12-28 | Hosted Android build, run 52232642626 | Download passed. Failed 11 minutes in: `org.lineageos.settings.resources` was missing. Fixed by adding LineageOS's `devicesettings` project |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.
