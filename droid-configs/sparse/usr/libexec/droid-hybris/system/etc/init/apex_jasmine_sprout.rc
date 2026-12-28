@@ -1,0 +1,10 @@
+# init.rc runs this service early, before it writes the linker's settings and before
+# any other Android program. Android's own version does nothing for APEX packages that
+# are plain folders, which is what LineageOS 18.1 has on this phone.
+service apexd-bootstrap /bin/sh /usr/bin/droid/droid-apex-mounts.sh
+    override
+    user root
+    group root
+    oneshot
+    disabled
+    stdio_to_kmsg

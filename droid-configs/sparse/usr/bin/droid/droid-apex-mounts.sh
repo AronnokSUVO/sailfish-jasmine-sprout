@@ -1,10 +1,16 @@
 #!/bin/sh
-# Runs just before Android's init (ExecStartPre of droid-hal-init.service).
+# Fills /apex. Android's init runs this as its apexd-bootstrap service, see
+# apex_jasmine_sprout.rc.
 #
 # LineageOS 18.1 keeps its APEX packages as plain folders in /system/apex. Android's
-# init normally puts them under /apex, but Sailfish's build leaves that step out
-# because Sailfish handles the mounts. Without /apex, no Android program can start:
+# init normally shows them under /apex, but Sailfish's build leaves that step out
+# because Sailfish handles the mounts. Without them no Android program can start:
 # even the linker is in there. This does what init's mount_namespace.cpp does.
+#
+# It must run after init has started, because init puts a new, empty /apex on top.
+
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
 
 if ! grep -q ' /apex tmpfs ' /proc/mounts; then
     mount -t tmpfs -o mode=0755,nodev,noexec,nosuid tmpfs /apex || exit 1
