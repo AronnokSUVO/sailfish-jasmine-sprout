@@ -30,6 +30,10 @@ sed -i 's/^#define BOOT_UPDATE_FIRMWARE 1/#define BOOT_UPDATE_FIRMWARE 0/' "$f"
 # started, and crashes at once when CONFIG_VT is on, which Sailfish expects.
 git -C kernel/xiaomi/sdm660 apply "$port/patches/kernel-tty-worker.patch"
 
+# A debug file of the DSP driver releases a lock that it never took, so reading it
+# crashes the phone.
+git -C kernel/xiaomi/sdm660 apply "$port/patches/kernel-adsprpc-debugfs-lock.patch"
+
 # The bootloader hands the start image's patch date to the phone's key storage, which
 # stops when it differs from the date of the installed LineageOS (2023-12-25 build).
 f=build/make/core/version_defaults.mk

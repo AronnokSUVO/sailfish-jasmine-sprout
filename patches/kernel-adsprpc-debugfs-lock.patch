@@ -1,0 +1,12 @@
+diff --git a/drivers/char/adsprpc.c b/drivers/char/adsprpc.c
+index b5b239eb..17182d75 100644
+--- a/drivers/char/adsprpc.c
++++ b/drivers/char/adsprpc.c
+@@ -2859,6 +2859,7 @@ static ssize_t fastrpc_debugfs_read(struct file *filp, char __user *buffer,
+ 			"%s %s %d\n", "link.link_state",
+ 		 ":", *&me->channel[fl->cid].link.link_state);
+ 
++		spin_lock(&fl->hlock);
+ 		len += scnprintf(fileinfo + len, DEBUGFS_SIZE - len,
+ 			"\n=======%s %s %s======\n", title,
+ 			" LIST OF MAPS ", title);
