@@ -39,6 +39,7 @@ sdk sdk-assistant --non-interactive tooling create "SailfishOS-$version" "$tooli
 sdk sdk-assistant --non-interactive target create "$vendor-$device-$arch" "$target"
 sdk sb2-config -l
 
+cd ~
 printf '#include <stdio.h>\nint main(void) { puts("ok"); return 0; }\n' > ~/sdk-test.c
 sdk sb2 -t "$vendor-$device-$arch" gcc sdk-test.c -o sdk-test
 file ~/sdk-test
