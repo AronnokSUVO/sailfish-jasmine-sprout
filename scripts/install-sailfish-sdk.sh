@@ -2,7 +2,7 @@
 # Installs Jolla's Platform SDK with the aarch64 build target on x86-64 Linux, then tests the compiler.
 # Usage: install-sailfish-sdk.sh   (settings: SAILFISH_VERSION, SDK_INSTALLER, PLATFORM_SDK_ROOT)
 set -euo pipefail
-version=${SAILFISH_VERSION:-5.2.0.22}
+version=${SAILFISH_VERSION:-5.2.0.23}
 root=${PLATFORM_SDK_ROOT:-/srv/sailfishos}
 base=https://releases.sailfishos.org/sdk
 vendor=xiaomi device=jasmine_sprout arch=aarch64

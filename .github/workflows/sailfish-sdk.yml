@@ -22,7 +22,10 @@ jobs:
         run: |
           for u in https://releases.sailfishos.org/sdk/installers/ https://releases.sailfishos.org/sdk/targets/; do
             echo "== $u"
-            curl -fsSL "$u" | grep -oE 'href="[^"]+"' | cut -d'"' -f2 | grep -E '^[0-9]|5\.[12]\.|latest' | sort -V | tail -40 || echo "no listing"
+            curl -fsSL "$u" | grep -oE 'href="[^"]+"' | cut -d'"' -f2 | grep -E '^3|5\.[2-9]\.' | sort -V | tail -40 || echo "no listing"
+          done
+          for v in 5.2.0.22 5.2.0.23; do
+            curl -sIL -o /dev/null -w "$v phone packages: %{http_code}\n" "https://releases.jolla.com/releases/$v/jolla/aarch64/repodata/repomd.xml"
           done
       - name: Install the SDK and the target
         run: scripts/install-sailfish-sdk.sh
