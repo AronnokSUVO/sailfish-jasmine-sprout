@@ -1,0 +1,30 @@
+diff --git a/droidmediacodec.cpp b/droidmediacodec.cpp
+index 9df6c02..b908872 100644
+--- a/droidmediacodec.cpp
++++ b/droidmediacodec.cpp
+@@ -875,9 +875,11 @@ bool droid_media_codec_start(DroidMediaCodec *codec)
+ 
+ void droid_media_codec_stop(DroidMediaCodec *codec)
+ {
++#if ANDROID_MAJOR < 7
+     if (codec->m_queue.get()) {
+         codec->m_queue->disconnectListener();
+      }
++#endif
+ 
+     if (codec->m_thread != NULL) {
+         codec->m_thread->requestExit();
+@@ -918,6 +920,13 @@ void droid_media_codec_stop(DroidMediaCodec *codec)
+ 
+         codec->m_thread.clear();
+     }
++
++    // Disconnecting abandons the queue. A codec that still returns frames to it then
++    // reports an error, and MediaCodec aborts the process when that arrives while it
++    // stops. So this has to wait until the codec has stopped.
++    if (codec->m_queue.get()) {
++        codec->m_queue->disconnectListener();
++    }
+ #endif
+ 
+     if (codec->m_queue.get()) {

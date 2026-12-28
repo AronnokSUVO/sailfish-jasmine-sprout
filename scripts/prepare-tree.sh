@@ -34,6 +34,10 @@ git -C kernel/xiaomi/sdm660 apply "$port/patches/kernel-tty-worker.patch"
 # crashes the phone.
 git -C kernel/xiaomi/sdm660 apply "$port/patches/kernel-adsprpc-debugfs-lock.patch"
 
+# The media bridge closed the picture queue before the video decoder had stopped, which
+# makes Android 11 abort the player at the end of a video.
+git -C external/droidmedia apply "$port/patches/droidmedia-stop-order.patch"
+
 # The bootloader hands the start image's patch date to the phone's key storage, which
 # stops when it differs from the date of the installed LineageOS (2023-12-25 build).
 f=build/make/core/version_defaults.mk
