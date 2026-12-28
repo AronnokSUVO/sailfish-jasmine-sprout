@@ -48,3 +48,8 @@
 - `lineage-18.1-20231225-UNOFFICIAL-jasmine_sprout.zip` from https://sourceforge.net/projects/lineageos-jasmine-sprout/files/
 - SHA-256 `268a68be988e624078be2dd32fc806d285a1862725bced6d8a238a7eb27128c3`
 - Why: the newest 18.1 build found. It contains only `boot`, `system` and `vendor`, so it cannot lower the bootloader or modem version.
+
+## 11. Android's own power tuning script runs under Sailfish, 2026-12-28
+- `droid-power-tuning.timer` starts the vendor service `qcom-post-boot` after start-up. It sets processor scaling, core control, idle states, memory bandwidth, read-ahead and compressed swap.
+- Why: these are the values Android uses on this phone. Setting `sys.boot_completed` instead would also trigger unrelated Android actions.
+- Later, after measuring: change the kernel's default governor too, so a failed service cannot leave the processor at full speed.

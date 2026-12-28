@@ -49,6 +49,14 @@ if capacity=$(cat "$root/sys/class/power_supply/battery/capacity" 2>/dev/null); 
   result ok battery "$capacity%, $(cat "$root/sys/class/power_supply/battery/status")"
 else result FAIL battery "no reading"; fi
 
+echo "Power" | tee -a "$report"
+for c in cpu0 cpu4; do
+  governor=$(cat "$root/sys/devices/system/cpu/$c/cpufreq/scaling_governor" 2>/dev/null)
+  check "speed control $c" "${governor:-no reading}" [ "$governor" = interactive ]
+done
+check "compressed swap" zram0 grep -q zram0 "$root/proc/swaps"
+check "heat control" "Android thermal service" hal thermal-engine
+
 echo "Radios" | tee -a "$report"
 check "Wi-Fi" wlan0 has /sys/class/net/wlan0
 check "Bluetooth bridge" bluebinder running bluebinder

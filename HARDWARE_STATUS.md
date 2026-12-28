@@ -75,3 +75,19 @@ Checks at the first start:
 2. Bluetooth: `systemctl status bluebinder`, then `hciconfig hci0`. Pair a device and play sound.
 3. GPS: outdoors, open a map app and wait up to two minutes.
 4. Repeat all three after sleep and after a restart.
+
+## How Android drives the hardware, 2026-12-28
+Read on stock Android 10 over USB. No photos were taken. LineageOS may differ, so treat these as expectations.
+
+| Part | Finding |
+| --- | --- |
+| Main camera (ID 0) | Opened in photo and video mode. Up to 4000x3000 and 4K video, autofocus |
+| Front camera (ID 1) | Not opened. Lists photos to 5184x3880 (16:9 to 5184x2916), video to 4096x2160, fixed focus |
+| Rear camera IDs 2 and 3 | 3 is the portrait camera and opened. 2 was never opened |
+| Camera interface | HAL3 is off on stock and on in LineageOS |
+| Screen | 1080x2160 at 60 Hz, 403 dpi, no cutout, HDR or wide colour. 1 of 371 frame intervals late while scrolling |
+| Graphics | OpenGL ES 3.2, Vulkan 1.1.87. Native fences and partial update present; buffer age and swap-with-damage absent |
+| Backlight | 1 to 255, default 102, dim 10 |
+| Sound | Internal codec, one speaker on the right channel. Mixer file `mixer_paths_mtp.xml` (inferred) |
+| Heat | Android starts limiting speed at sensor temperatures of 41 to 46 °C |
+| Notification light | `red` on stock. The port's kernel names it `white` (device tree), as LineageOS's light service expects |

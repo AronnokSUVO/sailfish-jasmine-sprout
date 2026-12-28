@@ -1,0 +1,8 @@
+[Unit]
+Description=Apply the Android processor, memory and swap tuning after start-up
+
+[Timer]
+OnStartupSec=1s
+
+[Install]
+WantedBy=timers.target

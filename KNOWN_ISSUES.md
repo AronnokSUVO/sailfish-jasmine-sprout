@@ -12,5 +12,6 @@
    - Camera: a script that adds `/usr/libexec/droid-hybris/system/bin/` to Android's linker settings.
    - Mobile data: its own `hybris_netd` service. This port uses Jolla's `dummy_netd`, as the 2021 port did.
    - SELinux: loading the vendor policy early, and hiding SELinux from systemd services.
-9. **Infrared has no Sailfish app.** Android's infrared service runs, but nothing in Sailfish uses it yet. **Front camera settings use 2 MP** until the phone reports its real sizes.
+9. **Infrared has no Sailfish app.** Android's infrared service runs, but nothing in Sailfish uses it yet. **Front camera settings use 2 MP.** Stock Android lists up to 5184x3880, but through the older camera interface (HAL1). LineageOS uses HAL3, so read the sizes there before raising them.
 10. **GPS may need up to a minute outdoors for the first fix.** LineageOS's GPS service accepts the time but has no way to take satellite data files from Sailfish. Its own downloader needs Android's network service, which is off.
+11. **The processor starts at full speed.** The kernel's default governor is `performance`. Android switches to `interactive` with `qcom-post-boot` once `sys.boot_completed` is set, which Sailfish never does. `droid-power-tuning.timer` now starts that service. Untested on the phone; the hardware test checks it.

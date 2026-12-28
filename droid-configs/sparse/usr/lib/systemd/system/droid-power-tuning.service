@@ -1,0 +1,9 @@
+[Unit]
+Description=Apply the Android processor, memory and swap tuning
+# Android starts this vendor script when sys.boot_completed is set, which never
+# happens under Sailfish OS. Without it the processor stays at full speed.
+After=droid-hal-init.service init-done.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/setprop ctl.start qcom-post-boot
