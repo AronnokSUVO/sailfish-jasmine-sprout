@@ -1,0 +1,37 @@
+name: Check the image
+
+# Looks inside the newest finished image. Runs after every image build.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Build Sailfish image]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check-image.py'
+      - '.github/workflows/check-image.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the image
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=sailfish-image&per_page=1" --jq '.artifacts[0].workflow_run.id // empty')
+          [ -n "$id" ] || { echo "No finished image yet." >&2; exit 1; }
+          echo "Image from run $id"
+          gh run download "$id" -n sailfish-image -D /tmp/image
+          cd /tmp/image && sha256sum -c SHA256SUMS
+          sudo apt-get update -qq && sudo apt-get install -y -qq lbzip2 rpm >/dev/null
+      - name: Check the image
+        run: sudo /usr/bin/python3 scripts/check-image.py /tmp/image/*.zip /tmp/rootfs
