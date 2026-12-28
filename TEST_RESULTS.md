@@ -29,3 +29,23 @@
 | 2026-12-28 | Hosted package build, run 52261271226 | droid-hal, settings, libhybris, sound, light and display packages all built. Stopped at the camera library, as expected: the older Android parts do not contain it |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.
+
+## Android performance on this phone, 2026-12-28
+Stock Android 10, over USB while charging. Sailfish is compared with these numbers.
+
+| Measurement | Android |
+| --- | --- |
+| Settings, cold start | 447 ms median (416 to 471), 3 runs from the system log |
+| Calculator, cold start | 643 ms median (599 to 862), 5 runs |
+| Clock, cold start | 626 ms median (623 to 835), 5 runs |
+| Settings, Calculator, Clock already in memory | 64, 93 and 48 ms median, 5 runs each |
+| Scrolling in Settings | 628 frames, none janky; 50th and 90th percentile 5 ms, 99th 8 ms |
+| Processor load, idle with screen on | about 1% over 10 seconds |
+| Processor speed limits | 4 cores to 1.84 GHz, 4 to 2.21 GHz, `interactive` governor |
+| Memory | 3.65 GB total, 1.71 GB available |
+| Compressed swap | 0.69 of 2 GB used |
+| Storage write, 256 MB with sync | 183 MB/s median (71 to 183), 3 runs |
+| Temperatures | battery 35 °C, processor 38 to 44 °C |
+| Battery capacity (Android's estimate) | 2,760 of 3,010 mAh |
+
+Not measured: start-up time, battery drain and deep sleep, storage read speed, graphics speeds, storage scheduler, charging current.
