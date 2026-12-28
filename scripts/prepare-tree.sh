@@ -20,6 +20,12 @@ f=kernel/xiaomi/sdm660/init/initramfs.c
 grep -q '__setup("skip_initramfs"' "$f" || { echo "skip_initramfs not found in $f" >&2; exit 1; }
 sed -i 's/__setup("skip_initramfs"/__setup("want_initramfs"/' "$f"
 
+# The touch driver rewrites the touch controller's flash 14 s after a start when its
+# checksum differs from the built-in file. Never write firmware at start.
+f=kernel/xiaomi/sdm660/drivers/input/touchscreen/nvt_touch_d2s/nt36xxx.h
+grep -q '^#define BOOT_UPDATE_FIRMWARE 1' "$f" || { echo "Touch update setting not found in $f" >&2; exit 1; }
+sed -i 's/^#define BOOT_UPDATE_FIRMWARE 1/#define BOOT_UPDATE_FIRMWARE 0/' "$f"
+
 # Insert the phone's partition numbers before the catch-all case.
 f=hybris/hybris-boot/fixup-mountpoints
 n=$(grep -n '^    \*)' "$f" | tail -1 | cut -d: -f1)
