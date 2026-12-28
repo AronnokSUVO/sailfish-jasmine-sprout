@@ -10,7 +10,6 @@ Last session: 2026-12-28
 - Mi A2 packages, device patches and hosted build written
 
 ## Waiting on Shuvo
-- Where full builds run (decision 6)
 - Phone backup and bootloader check output
 
 ## Next

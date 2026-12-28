@@ -1,7 +1,21 @@
 name: Build Android parts
 
 # Stage 1: kernel, boot image and the Android libraries that Sailfish runs on.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'manifest/**'
+      - 'patches/**'
+      - 'kernel/**'
+      - 'rpm/**'
+      - 'scripts/**'
+      - '.github/workflows/android-parts.yml'
+
+concurrency:
+  group: android-parts-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
