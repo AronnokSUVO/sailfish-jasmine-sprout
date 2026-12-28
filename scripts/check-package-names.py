@@ -26,8 +26,7 @@ repos = {
 }
 # Built by scripts/build-sailfish-packages.sh
 LOCAL = {
-    "bluebinder", "audiosystem-passthrough", "audiosystem-passthrough-dummy-af", "droidmedia",
-    "geoclue-provider-hybris-binder", "gstreamer1.0-droid", "hybris-libsensorfw-qt5-binder",
+    "droidmedia",
     "libhybris-libEGL", "libhybris-libGLESv2", "libhybris-libwayland-egl", "mce-plugin-libhybris",
     "pulseaudio-modules-droid", "pulseaudio-modules-droid-hidl", "qt5-qpa-hwcomposer-plugin",
 }

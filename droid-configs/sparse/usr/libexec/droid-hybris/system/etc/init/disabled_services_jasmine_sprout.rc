@@ -1,0 +1,15 @@
+# Android services in this phone's LineageOS 18.1 that Sailfish replaces or must not run,
+# in addition to the shared Android 11 list in disabled_services.rc.
+
+# usb-moded controls USB. The shared list only names version 1.2 of this service.
+service vendor.usb-hal-1-0 /vendor/bin/hw/android.hardware.usb@1.0-service_HYBRIS_DISABLED
+
+# LineageOS display colours and lock screen extras
+service vendor.livedisplay-hal-2-0-sdm /vendor/bin/hw/vendor.lineage.livedisplay@2.0-service-sdm_HYBRIS_DISABLED
+
+service vendor.livedisplay-hal-2-0-sysfs /vendor/bin/hw/vendor.lineage.livedisplay@2.0-service-sysfs_HYBRIS_DISABLED
+
+service vendor.trust-hal-1-0 /vendor/bin/hw/vendor.lineage.trust@1.0-service_HYBRIS_DISABLED
+
+# Never let Android write to a boot or recovery partition
+service vendor_flash_recovery /vendor/bin/install-recovery.sh_HYBRIS_DISABLED

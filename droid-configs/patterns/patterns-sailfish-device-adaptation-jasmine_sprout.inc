@@ -61,8 +61,20 @@ Requires: jolla-devicelock-daemon-encsfa
 # For GPS
 Requires: geoclue-provider-hybris-binder
 
-# Fingerprint HAL (biometrics.fingerprint@2.2)
+# Suspend with Wi-Fi on
+Requires: sailfish-connman-plugin-suspend
+
+# Calls, messages and mobile data
+Requires: ofono-ril-binder-plugin
+# Stands in for Android's netd, which Qualcomm's data service expects
+Requires: dummy_netd
+
+# Torch
+Requires: jolla-settings-system-flashlight
+
+# Fingerprint (Android fingerprint service 2.1)
 Requires: sailfish-fpd
+Requires: sailfish-devicelock-fpd
 Requires: sailfish-fpd-slave-binder
 
 %description -n patterns-sailfish-device-adaptation-jasmine_sprout

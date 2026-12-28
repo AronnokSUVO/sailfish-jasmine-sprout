@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
+      SHA256: 268a68be988e624078be2dd32fc806d285a1862725bced6d8a238a7eb27128c3
       NAME: lineage-18.1-20231225-UNOFFICIAL-jasmine_sprout.zip
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +23,7 @@ jobs:
           mkdir /tmp/base && cd /tmp/base
           curl -fsSL --retry 4 -o "$NAME" "https://downloads.sourceforge.net/project/lineageos-jasmine-sprout/$NAME"
           ls -l "$NAME"
-          sha256sum "$NAME"
+          echo "$SHA256  $NAME" | sha256sum -c
           echo "SourceForge's own checksums:"
           curl -fsSL "https://sourceforge.net/projects/lineageos-jasmine-sprout/rss?path=/" | grep -A12 -F "$NAME" | grep -iE 'hash|filesize' | head -4 || true
       - name: Check and unpack
@@ -48,5 +49,4 @@ jobs:
           done
           sudo find v -iname '*fpc*' -o -iname '*goodix*' -o -iname '*novatek*' -o -iname '*nt36*' -o -iname '*ak0991*' -o -iname '*ltr578*' -o -iname '*bmi120*' -o -iname '*bmi160*' | head -60
           sudo find v -type f | wc -l
-          python3 -I "$GITHUB_WORKSPACE/scripts/check-boot-image.py" --help >/dev/null 2>&1 || true
           strings -n 12 boot.img | grep -m3 -E 'Linux version|androidboot.hardware' || true

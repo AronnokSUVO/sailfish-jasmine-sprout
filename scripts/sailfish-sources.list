@@ -6,10 +6,5 @@ droid-hal-version https://github.com/mer-hybris/droid-hal-version 09c2745f7cd0eb
 community-adaptation https://github.com/mer-hybris/community-adaptation 8afd97564b5d514d75c261ac995eb9fc58b58415 hybris/mw/community-adaptation
 pulseaudio-modules-droid https://github.com/mer-hybris/pulseaudio-modules-droid 546be47f65511821d0bd787ed19a92f2f02f0680 hybris/mw/pulseaudio-modules-droid
 pulseaudio-modules-droid-hidl https://github.com/mer-hybris/pulseaudio-modules-droid-hidl 818df80bcb593250941d03150b236128da7fbc6a hybris/mw/pulseaudio-modules-droid-hidl
-audiosystem-passthrough https://github.com/mer-hybris/audiosystem-passthrough 11a0d95f43c92580a42c08a050b2b5bf18e0f475 hybris/mw/audiosystem-passthrough
 mce-plugin-libhybris https://github.com/mer-hybris/mce-plugin-libhybris 2c48a3f1724b9e82acd13addb70f3201508c811a hybris/mw/mce-plugin-libhybris
 qt5-qpa-hwcomposer-plugin https://github.com/mer-hybris/qt5-qpa-hwcomposer-plugin 31f4f6506702bd872ac47305fc8f8d75f2bb047b hybris/mw/qt5-qpa-hwcomposer-plugin
-bluebinder https://github.com/mer-hybris/bluebinder aa17f5bf5b2161304441761d85d334e9ec874412 hybris/mw/bluebinder
-sensorfw https://github.com/sailfishos/sensorfw a1af4b071b7f7de2c95233ad886c6652afbb1c6e hybris/mw/sensorfw rpm/sensorfw-qt5-binder.spec
-geoclue-providers-hybris https://github.com/mer-hybris/geoclue-providers-hybris 046e9779774419469e7eb0467f16baaa2ac6afef hybris/mw/geoclue-providers-hybris rpm/geoclue-providers-hybris-binder.spec
-gst-droid https://github.com/sailfishos/gst-droid 7335ebcaff1f7a0207f30c3057b3ef8afad675a8 hybris/mw/gst-droid

@@ -1,9 +1,17 @@
 # Known issues and risks
 
-1. **Only slot A is supported.** All partition numbers in the port match the phone (checked 2026-12-28), but they point to slot A. The phone currently runs from slot A.
+1. **Only slot A is supported.** All partition numbers in the port match the phone (checked 2026-12-28), but they point to slot A. The phone currently runs from slot A. The installer writes to slot A by name.
 2. **Do not flash older bootloader or modem firmware.** The phone reports rollback index 1 (`anti: 1`). The index of older Android 9 packages is unknown, and flashing a lower one can permanently damage the phone.
-3. **The LineageOS 18.1 base file is not chosen.** An unofficial build dated 2022-10-30 is listed on SourceForge. It has not been downloaded or checked.
-4. **Data encryption is off** in the planned first image.
+3. **The LineageOS 18.1 base file is unofficial**, built by one person (SourceForge user emgi2). Its contents were checked (TEST_RESULTS.md), but it has not been started on the phone. LineageOS's own 18.1 builds were not found.
+4. **Installing erases all storage on the phone.** Stock Android encrypts `/data`, so it must be formatted first. Data encryption is off in the planned first image.
 5. **Android security controls are permissive** in the planned first image, as in the 2021 port.
-6. **Memory control groups are off** in the kernel, following the Asus port. Waydroid may want them later.
+6. **Kernel settings not taken from the Asus port:** BFQ disk scheduling, larger read-ahead, power-saving work queues and skipping disk sync on suspend. They are tuning choices to test after the phone starts.
 7. **Empty vendor makefiles** may stop the Android build. See decision 4.
+8. **Fixes the Asus port needed that are not copied yet.** Check these first if the matching part fails:
+   - Audio: `HYBRIS_USE_VENDOR_NAMESPACE=yes` and `AUDIOSYSTEM_PASSTHROUGH_TYPE=qti` in `/etc/sysconfig/pulseaudio`.
+   - Camera: a script that adds `/usr/libexec/droid-hybris/system/bin/` to Android's linker settings.
+   - Mobile data: its own `hybris_netd` service. This port uses Jolla's `dummy_netd`, as the 2021 port did.
+   - Wi-Fi and Bluetooth: `rfkill unblock all` before they start.
+   - SELinux: loading the vendor policy early, and hiding SELinux from systemd services.
+   - The Wi-Fi interface `wlan1` ignored by the network manager.
+9. **Front camera settings use 2 MP** until the phone reports its real sizes.

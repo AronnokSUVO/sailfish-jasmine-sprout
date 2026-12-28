@@ -24,3 +24,17 @@ files and the LineageOS 18.1 kernel source. Many parts have several suppliers, s
 | Suspend, deep sleep | | | Untested |
 
 The stock `/vendor` was read on 2026-12-28. LineageOS 18.1's versions may differ.
+
+## Parts in this phone
+Read from the phone on 2026-12-28 under stock Android 10 (Verified). They are not tested under Sailfish.
+
+| Part | Found |
+| --- | --- |
+| Touch | Novatek |
+| Fingerprint | FPC, Android fingerprint service 2.1 |
+| Accelerometer, gyroscope | BMI120 |
+| Compass | AK09918 |
+| Light, proximity | LTR578 |
+| Cameras | 4 camera devices, camera service generation 1 |
+| Hall switch | Present |
+| Hardware version | 2.21.0 |

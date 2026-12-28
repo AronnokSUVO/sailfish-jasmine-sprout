@@ -9,11 +9,13 @@ Last session: 2026-12-28
 - Kernel options written; kernel compiles
 - Mi A2 packages, device patches and hosted build written
 - Android parts build on GitHub; Sailfish SDK 5.2.0.23 works there
+- Full check of the port before building: boot chain, packages, kernel, hardware settings (DECISIONS.md 7 to 10)
+- LineageOS 18.1 base file chosen and checked
 
 ## Waiting on Shuvo
 - Nothing now. The partition backup and all 600 shared files from the phone are on the Mac, checked. Contacts, messages and app data are not copied; confirm with Shuvo before the first install
 
 ## Next
-1. Get the Sailfish package build through
+1. Rebuild the Android parts with the slot A fix, and get the Sailfish package build through
 2. Write the image build
-3. Choose and check the LineageOS 18.1 base file
+3. Before the first install: Shuvo's explicit approval. It erases all storage on the phone

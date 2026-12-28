@@ -32,3 +32,19 @@
   The Mac's disk also showed 31 GB free on 2026-12-28, not 100 GB.
 - Why not the Claude cloud machine: it cannot reach the Sailfish and Android source servers, and has 60 GB free.
 - The Mac is still used for backup, installing and testing.
+
+## 7. Prebuilt hardware packages where Jolla has them, 2026-12-28
+- Jolla publishes bluebinder, sensorfw, the location provider, gst-droid and the audio passthrough for 5.2.0.23 in `adaptation-common`.
+- Why: fewer things to build, and they match the release. Packages tied to this phone's Android build are still built here.
+
+## 8. Calls and data use `ofono-ril-binder-plugin` with `dummy_netd`, 2026-12-28
+- Why: Jolla's shared Android 11 settings are written for this plugin, and the 2021 Mi A2 port used the same pair.
+- The Asus port used the other plugin and its own network service. That is the fallback.
+
+## 9. Overlay files and memory control groups are on in the kernel, 2026-12-28
+- Why: Waydroid needs overlay files, systemd recommends memory groups, and the Asus port has both on.
+
+## 10. Base file: LineageOS 18.1 unofficial, 2023-12-25
+- `lineage-18.1-20231225-UNOFFICIAL-jasmine_sprout.zip` from https://sourceforge.net/projects/lineageos-jasmine-sprout/files/
+- SHA-256 `268a68be988e624078be2dd32fc806d285a1862725bced6d8a238a7eb27128c3`
+- Why: the newest 18.1 build found. It contains only `boot`, `system` and `vendor`, so it cannot lower the bootloader or modem version.

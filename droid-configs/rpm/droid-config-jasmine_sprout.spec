@@ -9,6 +9,10 @@
 # 1080x2160 at about 403 ppi
 %define pixel_ratio 1.75
 
+# The modem settings in /etc/ofono come from this package
+Provides: ofono-configs
+Obsoletes: ofono-configs-mer
+
 %include droid-configs-device/droid-configs.inc
 %include patterns/patterns-sailfish-device-adaptation-jasmine_sprout.inc
 %include patterns/patterns-sailfish-device-configuration-jasmine_sprout.inc

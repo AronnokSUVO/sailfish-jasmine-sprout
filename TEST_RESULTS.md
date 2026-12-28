@@ -16,5 +16,11 @@
 | 2026-12-28 | Hosted Android build, run 52239101353 | `hybris-boot.img` (16,330,752 bytes) built in 55 minutes. Not started on the phone. The camera and video library (droidmedia) was not built, found on the next run |
 | 2026-12-28 | Hosted Android build, run 52249105623 | Boot parts passed and were saved. Stopped at the final check: the `droidmedia` target built nothing. Fixed by naming its four modules |
 | 2026-12-28 | Sailfish SDK 3.14.2 with the 5.2.0.23 aarch64 target, run 52242228982 | Pass: test program compiles and runs in the SDK emulator |
+| 2026-12-28 | Boot image and Android parts check on run 52249105623 | Image fits, kernel 4.4.302, right data partition, installer only accepts this phone. **Failed: system, vendor, modem, bluetooth and dsp were named without their slot, so Sailfish would not have mounted them.** Fixed in the device patch; needs a rebuild to confirm |
+| 2026-12-28 | Every requested package against Jolla's 5.2.0.23 lists | Pass. Packages for calls, data, suspend, torch and fingerprint unlock were missing from the request, now added |
+| 2026-12-28 | Kernel options with overlay files and memory groups | All settings apply. Not compiled yet |
+| 2026-12-28 | LineageOS 18.1 base file, 2023-12-25 | Pass: made for `jasmine_sprout`, partition checksums match, writes only boot, system and vendor. Android 11, with FPC fingerprint, Novatek panel and speaker amplifier files. Not started on the phone |
+| 2026-12-28 | Hosted package build, run 52258609427 | Failed: the droid-hal package needs Python 2. Fixed by running that script before the SDK |
+| 2026-12-28 | Hosted package build, run 52259270289 | Failed: droid-hal looked for Android's C library in the wrong folder. Fixed with a link |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.

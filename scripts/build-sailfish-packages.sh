@@ -30,18 +30,26 @@ while read -r name url commit folder _; do
   clone "$name" "$url" "$commit" "$folder"
 done < "$port/scripts/sailfish-sources.list"
 
+# droid-hal looks for Android's C library in apex/, but this build puts it in system/apex/.
+product=out/target/product/$DEVICE
+runtime=$product/system/apex/com.android.runtime
+[ -f "$runtime/lib64/bionic/libc.so" ] || { echo "Missing Android runtime: $runtime" >&2; exit 1; }
+if [ ! -e "$product/apex/com.android.runtime" ]; then
+  mkdir -p "$product/apex"
+  ln -s ../system/apex/com.android.runtime "$product/apex/com.android.runtime"
+fi
+
 sdk-assistant --non-interactive maintain "$target" zypper -n ref
 
 build --offline --droid-hal
 build --offline --configs
 while read -r -u 3 name url commit folder specs; do
   case $folder in hybris/mw/*|external/libhybris) ;; *) continue ;; esac
-  # Built by the --configs step, and after droidmedia, respectively
-  case $name in community-adaptation|gst-droid) continue ;; esac
+  # The --configs step builds this one.
+  [ "$name" != community-adaptation ] || continue
   build --offline --mw="$url" ${specs:+--spec "$specs"}
 done 3< <(grep -v '^#' "$port/scripts/sailfish-sources.list")
 build --offline --gg
-build --offline --mw=https://github.com/sailfishos/gst-droid
 build --offline --version
 
 ls -1 droid-local-repo/$DEVICE/*.rpm
