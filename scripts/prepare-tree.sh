@@ -26,6 +26,10 @@ f=kernel/xiaomi/sdm660/drivers/input/touchscreen/nvt_touch_d2s/nt36xxx.h
 grep -q '^#define BOOT_UPDATE_FIRMWARE 1' "$f" || { echo "Touch update setting not found in $f" >&2; exit 1; }
 sed -i 's/^#define BOOT_UPDATE_FIRMWARE 1/#define BOOT_UPDATE_FIRMWARE 0/' "$f"
 
+# This kernel starts a thread for the first text console before threads can be
+# started, and crashes at once when CONFIG_VT is on, which Sailfish expects.
+git -C kernel/xiaomi/sdm660 apply "$port/patches/kernel-tty-worker.patch"
+
 # Insert the phone's partition numbers before the catch-all case.
 f=hybris/hybris-boot/fixup-mountpoints
 n=$(grep -n '^    \*)' "$f" | tail -1 | cut -d: -f1)

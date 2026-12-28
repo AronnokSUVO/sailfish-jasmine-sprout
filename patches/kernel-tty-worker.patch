@@ -1,0 +1,98 @@
+diff --git a/drivers/tty/tty_buffer.c b/drivers/tty/tty_buffer.c
+index 8f1f668c..fbae6e7f 100644
+--- a/drivers/tty/tty_buffer.c
++++ b/drivers/tty/tty_buffer.c
+@@ -16,6 +16,7 @@
+ #include <linux/delay.h>
+ #include <linux/module.h>
+ #include <linux/ratelimit.h>
++#include <linux/kthread.h>
+ 
+ 
+ #define MIN_TTYB_SIZE	256
+@@ -548,6 +549,30 @@ void tty_flip_buffer_push(struct tty_port *port)
+ }
+ EXPORT_SYMBOL(tty_flip_buffer_push);
+ 
++/**
++ *	tty_buffer_start_worker	-	start the thread that empties the buffer
++ *	@port: tty port to start it for
++ *
++ *	Does nothing if the thread already runs. Input that arrived earlier is
++ *	still queued and is handled as soon as the thread starts.
++ */
++
++void tty_buffer_start_worker(struct tty_port *port)
++{
++	if (!IS_ERR_OR_NULL(port->worker_thread))
++		return;
++
++	port->worker_thread = kthread_run(kthread_worker_fn, &port->worker,
++					  "tty_worker_thread");
++	if (IS_ERR(port->worker_thread)) {
++		/*
++		 * Not good, we can't unwind, this tty is going to be really
++		 * sad...
++		 */
++		pr_err("Unable to start tty_worker_thread\n");
++	}
++}
++
+ /**
+  *	tty_buffer_init		-	prepare a tty buffer structure
+  *	@tty: tty to initialise
+@@ -570,17 +595,13 @@ void tty_buffer_init(struct tty_port *port)
+ 	buf->mem_limit = TTYB_DEFAULT_MEM_LIMIT;
+ 	init_kthread_work(&buf->work, flush_to_ldisc);
+ 	init_kthread_worker(&port->worker);
+-	port->worker_thread = kthread_run(kthread_worker_fn, &port->worker,
+-					  "tty_worker_thread");
+-	if (IS_ERR(port->worker_thread)) {
+-		/*
+-		 * Not good, we can't unwind, this tty is going to be really
+-		 * sad...
+-		 */
+-		pr_err("Unable to start tty_worker_thread\n");
+-	}
+-
+-
++	/*
++	 * The first virtual console is set up by console_init(), before kthreadd
++	 * exists. Its worker is started later, by vty_init().
++	 */
++	port->worker_thread = NULL;
++	if (kthreadd_task)
++		tty_buffer_start_worker(port);
+ }
+ 
+ /**
+diff --git a/drivers/tty/vt/vt.c b/drivers/tty/vt/vt.c
+index 0fab196a..07b720fa 100644
+--- a/drivers/tty/vt/vt.c
++++ b/drivers/tty/vt/vt.c
+@@ -3113,6 +3113,13 @@ ATTRIBUTE_GROUPS(vt_dev);
+ 
+ int __init vty_init(const struct file_operations *console_fops)
+ {
++	unsigned int i;
++
++	/* console_init() ran before threads could be started */
++	for (i = 0; i < MIN_NR_CONSOLES; i++)
++		if (vc_cons_allocated(i))
++			tty_buffer_start_worker(&vc_cons[i].d->port);
++
+ 	cdev_init(&vc0_cdev, console_fops);
+ 	if (cdev_add(&vc0_cdev, MKDEV(TTY_MAJOR, 0), 1) ||
+ 	    register_chrdev_region(MKDEV(TTY_MAJOR, 0), 1, "/dev/vc/0") < 0)
+diff --git a/include/linux/tty.h b/include/linux/tty.h
+index 68392a4c..2d8c17d9 100644
+--- a/include/linux/tty.h
++++ b/include/linux/tty.h
+@@ -474,6 +474,7 @@ extern void no_tty(void);
+ extern void tty_buffer_free_all(struct tty_port *port);
+ extern void tty_buffer_flush(struct tty_struct *tty, struct tty_ldisc *ld);
+ extern void tty_buffer_init(struct tty_port *port);
++extern void tty_buffer_start_worker(struct tty_port *port);
+ extern void tty_buffer_set_lock_subclass(struct tty_port *port);
+ extern bool tty_buffer_restart_work(struct tty_port *port);
+ extern bool tty_buffer_cancel_work(struct tty_port *port);
