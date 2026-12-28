@@ -10,7 +10,7 @@ Last session: 2026-12-28
 - Mi A2 packages, device patches and hosted build written
 
 ## Waiting on Shuvo
-- Phone connected to the Mac, so its personal files can be copied. The partition backup stays on the Mac only (Shuvo, 2026-12-28)
+- Nothing. The partition backup stays on the Mac only, and Shuvo stopped the personal file copy at 36 of 600 files (2026-12-28). Confirm before the first install that the rest can be erased
 
 ## Next
 1. Run the hosted Android build and fix what fails
