@@ -9,12 +9,12 @@ files and the LineageOS 18.1 kernel source. Many parts have several suppliers, s
 | Touch | Novatek NT36xxx or Synaptics | kernel input | Works; Novatek |
 | Graphics | Adreno 512 | libhybris | Works; speed not measured |
 | Wi-Fi | Qualcomm (Android Wi-Fi service 1.3) | ConnMan | Works: connected, used for SSH |
-| Bluetooth | Qualcomm, service 1.0 | bluebinder | Service up (`hci0`), pairing untested |
+| Bluetooth | Qualcomm, service 1.0 | bluebinder | Finds devices (photo); pairing untested |
 | Calls, SMS, data | Radio service 1.4, two SIM slots | oFono binder plugin | Service up, two slots; no SIM tested |
 | Calls over 4G | Qualcomm IMS services present | needs investigation | Untested |
-| Rear camera | Sony IMX486 and IMX376 | droidmedia | Helper service up, camera untested |
-| Front camera | Sony IMX376 | droidmedia | Helper service up, camera untested |
-| Sound | TI TAS2557 or NXP TFA98xx speaker amplifier | PulseAudio droid modules | Service up, not heard yet |
+| Rear camera | Sony IMX486 and IMX376 | droidmedia | Opens in the camera app; photos and video untested |
+| Front camera | Sony IMX376 | droidmedia | Opens in the camera app; photos and video untested |
+| Sound | TI TAS2557 or NXP TFA98xx speaker amplifier | PulseAudio droid modules | Speaker plays a test tone (heard by Shuvo); loudness, microphone and earpiece untested |
 | GPS | Qualcomm, service 1.0 | geoclue binder provider | Service up, no position tested |
 | Fingerprint | FPC or Goodix | sailfish-fpd | Service up, enrolling untested |
 | Motion, light, proximity | Android sensors service 1.0 | sensorfw binder | All 9 sensors load; readings untested |

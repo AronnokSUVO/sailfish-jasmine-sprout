@@ -29,3 +29,5 @@
 22. **`dev-binderfs.mount` fails (harmless).** This 4.4 kernel has no binderfs. It matters for Waydroid later.
 23. **A debug telnet service shows on USB for about 2 seconds during each start (open, check before daily use).** The start script announces "telnet on port 2323". Whether it accepts connections without a password is not checked yet.
 24. **`time_daemon` fails twice before it can open the clock chip (open, small).** It works from the third try, about 21 s after the start. `/dev/rtc0` probably gets its rights late. Still to test: whether the time is right after a start without a network.
+25. **No sound from the speaker (fixed on the phone with a stand-in; the build's version is rehearsed, not yet started).** The TAS2557 amplifier asked for its file 0.5 s before `/vendor` was mounted. `droid-load-firmware.sh` now waits for `/vendor`. Loudness at full volume is still to be judged; once, `libacdbloader.so` (speaker tuning data) was not found.
+26. **Feedback service starts before the sound server (open).** `ngfd` tries PulseAudio at 15.8 s, which is up at 16.8 s. Touch sounds may be missing until it reconnects; not checked.
