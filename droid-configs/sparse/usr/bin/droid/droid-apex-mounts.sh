@@ -31,6 +31,12 @@ for package in /system/apex/*/ /system_ext/apex/*/ /product/apex/*/ /vendor/apex
     mount --bind "${package%/}" "/apex/$name" || echo "Could not mount $package" >&2
 done
 
-# Tell systemd's log what is there
+# Android's init made the list of library folders while /apex was still empty, so
+# programs that need a library from a package (qseecomd, for example) could not start.
+umask 022
+/system/bin/linkerconfig --target /linkerconfig || echo "Could not update the linker's settings" >&2
+chmod -R a+rX /linkerconfig
+
+# Tell the kernel log what is there
 echo "APEX packages: $(ls /apex | tr '\n' ' ')"
 [ -e /apex/com.android.runtime/bin/linker64 ]
