@@ -10,7 +10,7 @@ on:
       - 'patches/**'
       - 'kernel/**'
       - 'rpm/**'
-      - 'scripts/**'
+      - 'scripts/prepare-tree.sh'
       - '.github/workflows/android-parts.yml'
 
 concurrency:
