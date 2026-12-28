@@ -37,9 +37,10 @@
 - Jolla publishes bluebinder, sensorfw, the location provider, gst-droid and the audio passthrough for 5.2.0.23 in `adaptation-common`.
 - Why: fewer things to build, and they match the release. Packages tied to this phone's Android build are still built here.
 
-## 8. Calls and data use `ofono-ril-binder-plugin` with `dummy_netd`, 2026-12-28
-- Why: Jolla's shared Android 11 settings are written for this plugin, and the 2021 Mi A2 port used the same pair.
-- The Asus port used the other plugin and its own network service. That is the fallback.
+## 8. Calls and data use `ofono-binder-plugin` with `dummy_netd`, 2026-12-28
+- Why: Jolla's shared settings that this port includes (`/etc/ofono/binder.conf`, two SIM slots) are written for this plugin. The Asus port on the same chip uses it with working calls, and so do Jolla's newer Sony ports.
+- This replaces an earlier choice of `ofono-ril-binder-plugin`. That was a mistake: it reads `ril_subscription.conf`, which this port does not contain. A file conflict in package run 52274683738 showed it.
+- The Asus port also has its own network service in place of `dummy_netd`. That is the fallback for mobile data.
 
 ## 9. Overlay files and memory control groups are on in the kernel, 2026-12-28
 - Why: Waydroid needs overlay files, systemd recommends memory groups, and the Asus port has both on.

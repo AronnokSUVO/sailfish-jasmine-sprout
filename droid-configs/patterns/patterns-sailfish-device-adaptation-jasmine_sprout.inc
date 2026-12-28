@@ -65,7 +65,7 @@ Requires: geoclue-provider-hybris-binder
 Requires: sailfish-connman-plugin-suspend
 
 # Calls, messages and mobile data
-Requires: ofono-ril-binder-plugin
+Requires: ofono-binder-plugin
 # Stands in for Android's netd, which Qualcomm's data service expects
 Requires: dummy_netd
 

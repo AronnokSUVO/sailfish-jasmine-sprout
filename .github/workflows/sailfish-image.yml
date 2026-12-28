@@ -1,0 +1,55 @@
+name: Build Sailfish image
+
+# Stage 3: the installable image, from the newest finished "Build Sailfish packages" run.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Build Sailfish packages]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-sailfish-image.sh'
+      - '.github/workflows/sailfish-image.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  image:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    concurrency:
+      group: sailfish-image
+      cancel-in-progress: true
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      ANDROID_ROOT: /home/runner/hadk
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the packages
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=image-input&per_page=1" --jq '.artifacts[0].workflow_run.id // empty')
+          [ -n "$id" ] || { echo "No finished package build yet." >&2; exit 1; }
+          echo "Packages from run $id"
+          gh run download "$id" -n image-input -D /tmp/input
+          mkdir -p "$ANDROID_ROOT"
+          tar -xf /tmp/input/image-input.tar -C "$ANDROID_ROOT"
+          rm -rf /tmp/input
+
+      - name: Install the Sailfish SDK
+        run: scripts/install-sailfish-sdk.sh
+
+      - name: Build the image
+        run: /srv/sailfishos/sdks/sfossdk/sdk-chroot bash "$GITHUB_WORKSPACE/scripts/build-sailfish-image.sh" "$ANDROID_ROOT"
+
+      - name: Keep the image
+        uses: actions/upload-artifact@v4
+        with:
+          name: sailfish-image
+          path: /home/runner/hadk/image/
+          compression-level: 0
+          if-no-files-found: error

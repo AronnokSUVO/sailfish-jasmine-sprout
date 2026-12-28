@@ -12,6 +12,7 @@
 # The modem settings in /etc/ofono come from this package
 Provides: ofono-configs
 Obsoletes: ofono-configs-mer
+Obsoletes: ofono-configs-binder
 
 %include droid-configs-device/droid-configs.inc
 %include patterns/patterns-sailfish-device-adaptation-jasmine_sprout.inc
