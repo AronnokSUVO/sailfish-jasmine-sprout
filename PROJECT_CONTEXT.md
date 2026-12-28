@@ -1,6 +1,6 @@
 # Project context
 
-Goal: a genuine Sailfish OS for daily use on one Xiaomi Mi A2, finished to the standard of a phone that shipped with it.
+Goal: an OEM-quality, genuine Sailfish OS for daily use on one Xiaomi Mi A2.
 It should match stock Android for stability, speed, battery life and polish (Shuvo's project instructions, 2026-12-28).
 Priorities, in order: boot, hardware, native apps, stability, battery, modern apps, design.
 
