@@ -105,6 +105,16 @@ jobs:
           compression-level: 0
           if-no-files-found: ignore
 
+      - name: Keep the media bridge, for quick tests on the phone
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-bridge
+          path: |
+            /home/runner/hadk/out/target/product/jasmine_sprout/system/lib64/libdroidmedia.so
+            /home/runner/hadk/out/target/product/jasmine_sprout/system/lib/libdroidmedia.so
+            /home/runner/hadk/out/target/product/jasmine_sprout/system/bin/minimediaservice
+          if-no-files-found: error
+
       - name: Keep the boot image
         uses: actions/upload-artifact@v4
         with:

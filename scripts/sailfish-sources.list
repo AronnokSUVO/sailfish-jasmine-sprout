@@ -1,6 +1,6 @@
 # name, address, commit, folder, spec file (all if empty). Built in this order.
 libhybris https://github.com/mer-hybris/libhybris 2b39e63191ad931a8440517f232a5f03beb692d3 external/libhybris
-droidmedia https://github.com/sailfishos/droidmedia 05f1439f4746fb75e75bfdf92b2955c12fed5364 external/droidmedia
+droidmedia https://github.com/sailfishos/droidmedia 8b82f5e87d90fcba0af04b3b90ae6d59b451a959 external/droidmedia
 droid-configs-device https://github.com/mer-hybris/droid-hal-configs bec4b2f66b718775bee26c883ca27f602ffd7606 hybris/droid-configs/droid-configs-device
 droid-hal-version https://github.com/mer-hybris/droid-hal-version 09c2745f7cd0eb5f5b941e97272914b03a9cadf2 hybris/droid-hal-version-jasmine_sprout/droid-hal-version
 community-adaptation https://github.com/mer-hybris/community-adaptation 8afd97564b5d514d75c261ac995eb9fc58b58415 hybris/mw/community-adaptation
