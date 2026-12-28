@@ -1,0 +1,3 @@
+# Mi A2: the vendor file leaves the built-in microphones out of the route to
+# "primary input", so PulseAudio had no microphone. Use a corrected copy.
+load-module module-droid-card rate=48000 config=/etc/pulse/audio_policy_configuration.xml
