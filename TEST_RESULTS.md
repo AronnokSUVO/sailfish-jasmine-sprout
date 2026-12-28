@@ -42,6 +42,7 @@
 | 2026-12-28 | `mi-a2-hardware-test`, automatic part | 43 of 44; the fingerprint bridge fails |
 | 2026-12-28 | Start image with patch date 2023-12, from memory (SHA-256 starts `f823bc65`) | Pass: keymaster, fingerprint, `minisfservice` and `minimediaservice` start once and stay up; hardware check 44 of 44; processor 97.4% idle over 28 s; 2752 MB available |
 | 2026-12-28 | That image written to `boot_a`, read back, normal start | Pass: identical; keymaster, fingerprint and both helpers start once; hardware check 44 of 44; home screen process after about 17 s |
+| 2026-12-28 | Hand test by Shuvo, 21:06 to 21:27 | Works: rotation (after switching off the portrait lock), fingerprint, ringtones, both cameras open, Bluetooth search. Open: photos, video, pairing, vibration for notifications |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.
 
