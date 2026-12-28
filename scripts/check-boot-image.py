@@ -24,6 +24,10 @@ img = (out / "hybris-boot.img").read_bytes()
 ksize, _, rsize, _, _, _, _, page, version = struct.unpack("<9I", img[8:44])
 cmdline = img[64:576].split(b"\0")[0].decode() + img[608:1632].split(b"\0")[0].decode()
 check(img[:8] == b"ANDROID!", f"Android boot image, header {version}, page size {page}")
+os_version = struct.unpack("<I", img[44:48])[0]
+patch = f"{(os_version >> 4 & 0x7f) + 2000}-{os_version & 0xf:02}"
+check(os_version >> 25 == 11 and patch == "2023-12",
+      f"Android {os_version >> 25}, patch level {patch}; must match the installed LineageOS or key storage fails")
 check(len(img) <= 64 * 1024 * 1024, f"fits the 64 MiB boot partition ({len(img)} bytes)")
 print("      command line:", cmdline)
 check("androidboot.selinux=permissive" in cmdline, "Android security set to permissive")
