@@ -9,7 +9,7 @@
 | 2026-12-28 | `prepare-tree.sh` on a partial source tree | Pass. Upstream hybris patches were not included |
 | 2026-12-28 | Phone backup with the script, TWRP 3.7.0_9-0 in memory only | Pass: 64 of 64 partition images match, checked twice. Android restarted normally |
 | 2026-12-28 | Bootloader check | Unlocked, critical unlocked, rollback index 1, running slot A |
-| 2026-12-28 | Port partition numbers against the phone | Pass: every entry matches |
+| 2026-12-28 | Port partition numbers against the phone | Every number matches, but rule order garbled `persistbak` and `mdtpsecapp`. Reordered; all slot A and shared names now resolve correctly |
 | 2026-12-28 | Hosted Android build, run 52230159426 | Failed during download: a leftover submodule link in Android's pybind11 no longer exists. Fixed by not fetching every project's submodules |
 | 2026-12-28 | Hosted Android build, run 52232642626 | Download passed. Failed 11 minutes in: `org.lineageos.settings.resources` was missing. Fixed by adding LineageOS's `devicesettings` project |
 
