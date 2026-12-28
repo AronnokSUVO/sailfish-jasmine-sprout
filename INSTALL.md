@@ -13,7 +13,7 @@ Do not install the LineageOS zip itself in TWRP: phones with two slots install i
 
 ## Before
 1. The way back is ready: the partition backup matches its checksums, and stock `system` and `vendor` (V11.0.28.0) are unpacked from the stock firmware and checked. The partition backup does not contain those two.
-2. `fastboot getvar product` says `jasmine_sprout`, `fastboot getvar current-slot` says `a`.
+2. Android (`adb shell getprop ro.product.device`) says `jasmine_sprout`. The bootloader (`fastboot getvar product`) says `jasmine`, `current-slot` says `a` and `unlocked` says `yes`. Only one phone is attached.
 3. `system_a` is at least 3,221,225,472 bytes and `vendor_a` at least 2,147,483,648 bytes.
 
 ## Steps
