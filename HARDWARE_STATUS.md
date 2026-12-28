@@ -101,5 +101,5 @@ Read on stock Android 10 over USB. No photos were taken. LineageOS may differ, s
 | Proximity | Switches between 0 (near) and 5 (far) |
 | Compass | Follows the phone; accuracy not checked |
 | Accelerometer, gyroscope | Respond |
-| Light | **Open:** 41 readings, all 0 lux. Dark room, covered sensor or a fault; repeat with a bright light |
+| Light | Works: 0 to 22,670 lux over 503 readings with a torch and a hand; screen brightness followed (4 to 255). An earlier run read only 0, cause unknown |
 | Processor | Cores 0-3 at 634 to 1843 MHz, 4-7 at 1114 to 2208 MHz, `interactive` |
