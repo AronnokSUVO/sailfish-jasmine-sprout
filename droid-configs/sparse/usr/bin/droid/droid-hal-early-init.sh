@@ -1,0 +1,30 @@
+#!/bin/sh
+# Runs just before Android's init (ExecStartPre of droid-hal-init.service).
+#
+# LineageOS 18.1 keeps its APEX packages as plain folders in /system/apex. Android's
+# init normally puts them under /apex, but Sailfish's build leaves that step out
+# because Sailfish handles the mounts. Without /apex, no Android program can start:
+# even the linker is in there. This does what init's mount_namespace.cpp does.
+
+if ! grep -q ' /apex tmpfs ' /proc/mounts; then
+    mount -t tmpfs -o mode=0755,nodev,noexec,nosuid tmpfs /apex || exit 1
+fi
+
+for package in /system/apex/*/ /system_ext/apex/*/ /product/apex/*/ /vendor/apex/*/; do
+    manifest=${package}apex_manifest.pb
+    [ -f "$manifest" ] || continue
+    # The folder is named com.android.art.release, for example, but the package is
+    # com.android.art. The manifest starts with a tag, the length and the name.
+    length=$(od -An -tu1 -j1 -N1 "$manifest" | tr -d ' ')
+    name=$(dd if="$manifest" bs=1 skip=2 count="$length" 2>/dev/null)
+    case $name in
+        ''|*[!A-Za-z0-9._]*) echo "No usable name in $manifest" >&2; continue ;;
+    esac
+    [ -e "/apex/$name/apex_manifest.pb" ] && continue
+    mkdir -p "/apex/$name"
+    mount --bind "${package%/}" "/apex/$name" || echo "Could not mount $package" >&2
+done
+
+# Tell systemd's log what is there
+echo "APEX packages: $(ls /apex | tr '\n' ' ')"
+[ -e /apex/com.android.runtime/bin/linker64 ]
