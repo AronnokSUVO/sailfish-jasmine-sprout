@@ -31,7 +31,9 @@ No bootloader or modem partition is written. Slot B is not touched.
 ## Install a newer build
 Steps 3 and 5 to 8 only. Do not format data. The old system stays in `/data/.stowaways/sailfishos.previous`, with its boot image in `/data/.stowaways/boot.previous`. The new one starts with the first-start questions; copy photos, videos and music over from the old `home` folder.
 
-To go back, in TWRP: rename `sailfishos` to something else, `sailfishos.previous` to `sailfishos`, and write `boot.previous` to `boot_a`. Delete the old system only once the new one has proven itself. The installer removes an older `sailfishos.previous` itself.
+To go back, in TWRP: rename `sailfishos` to something else, `sailfishos.previous` to `sailfishos`, and write `boot.previous` to `boot_a`. Delete the old system only once the new one has proven itself. The next install removes an older `sailfishos.previous`, but keeps its home folder as `home.saved1`, `home.saved2` and so on.
+
+If the power fails during an install and there is no `sailfishos` folder afterwards, run in TWRP: `mv /data/.stowaways/sailfishos.previous /data/.stowaways/sailfishos`.
 
 ## Way back to stock Android
 1. Hold power and volume down until fastboot appears.

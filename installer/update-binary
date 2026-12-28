@@ -7,6 +7,9 @@
 #
 # TWRP starts this with: API-version, number of the output channel, the zip.
 # ROOT is only set by scripts/test-installer.sh.
+#
+# TWRP has toybox's tar, and no bzip2. So the system is a plain tar inside the zip, with
+# numbers only as owners, see scripts/repack-image.py.
 
 out=/proc/self/fd/$2
 zip=$3
@@ -33,7 +36,7 @@ esac
 grep -q " $data ext4 " "$ROOT/proc/mounts" || mount -t ext4 /dev/block/bootdevice/by-name/userdata "$data" ||
     stop "the storage could not be opened" "$kept"
 
-archive=$(unzip -l "$zip" | sed -n 's/.* \([^ /]*\.tar\.bz2\)$/\1/p')
+archive=$(unzip -l "$zip" | sed -n 's/.* \([^ /]*\.tar\)$/\1/p')
 [ -n "$archive" ] || stop "no system in this file" "$kept"
 
 mkdir -p "$base"
@@ -42,10 +45,11 @@ free=$(df -Pk "$data" | awk 'END { print $4 }')
 [ "$free" -gt 6000000 ] || stop "less than 6 GB free" "$kept"
 
 say "Unpacking the system. This takes several minutes."
-mkdir "$new"
+umask 000
+mkdir -m 755 "$new"
 # "done" is only written when unzip and tar both succeed
 rm -f "$base/.unpacked"
-{ unzip -p "$zip" "$archive" && touch "$base/.unpacked"; } | tar --numeric-owner -xjf - -C "$new"
+{ unzip -p "$zip" "$archive" && touch "$base/.unpacked"; } | tar --numeric-owner -xf - -C "$new"
 result=$?
 if [ "$result" != 0 ] || [ ! -e "$base/.unpacked" ] || ! grep -q sailfishos "$new/etc/os-release"; then
     rm -rf "$new" "$base/.unpacked"
@@ -60,6 +64,14 @@ sync
 
 say "Keeping the present system as sailfishos.previous"
 if [ -d "$live" ]; then
+    # Never delete anybody's files: the home folder of an even older system stays
+    if [ -n "$(ls -A "$previous/home" 2>/dev/null)" ]; then
+        n=1
+        while [ -e "$base/home.saved$n" ]; do n=$((n + 1)); done
+        mv "$previous/home" "$base/home.saved$n" ||
+            { rm -rf "$new" "$image"; stop "could not keep an older home folder" "$kept"; }
+        say "An older home folder is kept as home.saved$n"
+    fi
     rm -rf "$previous" "$base/boot.previous"
     cat "$boot" > "$base/boot.previous" && cmp "$boot" "$base/boot.previous" ||
         { rm -rf "$new" "$image" "$base/boot.previous"; stop "could not save the present boot image" "$kept"; }
@@ -75,7 +87,9 @@ if ! head -c "$size" "$boot" | cmp - "$image"; then
         cat "$base/boot.previous" > "$boot"
         mv "$live" "$new" && mv "$previous" "$live"
         sync
-        stop "the boot image could not be written" "The previous system was put back. Do not restart before checking boot_a."
+        cmp "$boot" "$base/boot.previous" &&
+            stop "the boot image could not be written" "The previous system and its boot image were put back."
+        stop "the boot image could not be written" "Do NOT restart. The previous system was put back, but its boot image was not."
     fi
     stop "the boot image could not be written" "Do not restart before checking boot_a."
 fi

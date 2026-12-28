@@ -11,6 +11,7 @@ on:
     paths:
       - 'scripts/build-sailfish-image.sh'
       - 'installer/**'
+      - 'scripts/repack-image.py'
       - '.github/workflows/sailfish-image.yml'
 
 permissions:
@@ -51,6 +52,17 @@ jobs:
 
       - name: Build the image
         run: /srv/sailfishos/sdks/sfossdk/sdk-chroot bash "$GITHUB_WORKSPACE/scripts/build-sailfish-image.sh" "$ANDROID_ROOT"
+
+      - name: Make it installable in this phone's TWRP
+        run: |
+          cd /home/runner/hadk/image
+          sudo chown -R "$(id -u):$(id -g)" .
+          zip=$(ls *.zip)
+          python3 "$GITHUB_WORKSPACE/scripts/repack-image.py" "$zip" new.zip
+          mv new.zip "$zip"
+          unzip -tq "$zip"
+          sha256sum *.zip | tee SHA256SUMS
+          ls -lh
 
       - name: Keep the image
         uses: actions/upload-artifact@v4

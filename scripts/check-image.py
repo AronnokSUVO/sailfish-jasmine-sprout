@@ -39,14 +39,14 @@ def there(path):
 
 with zipfile.ZipFile(image) as z:
     names = z.namelist()
-    archives = [n for n in names if n.endswith(".tar.bz2")]
+    archives = [n for n in names if n.endswith(".tar")]
     check("one system archive in the zip", len(archives) == 1, archives)
     script = z.read("META-INF/com/google/android/update-binary")
     boot = z.read("hybris-boot.img")
     check("installer is this port's script", script == (port / "installer/update-binary").read_bytes())
     root.mkdir(parents=True, exist_ok=True)
     with z.open(archives[0]) as source:
-        unpack = subprocess.Popen(["tar", "--numeric-owner", "-x", "-I", "lbzip2", "-C", str(root)],
+        unpack = subprocess.Popen(["tar", "--numeric-owner", "-x", "-C", str(root)],
                                   stdin=subprocess.PIPE)
         while chunk := source.read(1 << 22):
             unpack.stdin.write(chunk)
