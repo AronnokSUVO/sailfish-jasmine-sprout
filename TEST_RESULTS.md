@@ -75,3 +75,16 @@ Not measured: start-up time, battery drain and deep sleep, storage read speed, g
 | Compressed swap | 2 GB, unused |
 | Battery temperature | 35 °C, charging |
 | Governor | `interactive` on both clusters |
+
+## Speaker with and without the stock tuning, 2026-12-28
+Test sound from `scripts/make-sound-test.py` at 79% volume, recorded with an iPhone at the same spot. Two plays each. The loud sweep is 12 dB above the quiet one, so 12 dB means no compression.
+
+| Loud minus quiet | Tuning on | Tuning off |
+| --- | --- | --- |
+| 1.27 kHz | 8.4 / 8.1 dB | 8.2 / 8.3 dB |
+| 2 kHz | 4.7 / 4.2 dB | 2.6 / 2.9 dB |
+| 2.5 kHz | 4.3 / 3.9 dB | 1.6 / 1.5 dB |
+| 3.2 kHz | 4.8 / 5.1 dB | 4.0 / 3.6 dB |
+| 10 kHz | 5.8 / 5.0 dB | 5.4 / 5.4 dB |
+
+Verified: the compression is there without the tuning too. Harmonics at 1.27 kHz are about 6% with the tuning and 20% without. Not yet known: whether the amplifier or the iPhone's own level control causes the compression. A control recording of the same sound from a Mac is pending.
