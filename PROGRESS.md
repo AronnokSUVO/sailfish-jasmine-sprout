@@ -10,10 +10,9 @@ Last session: 2026-12-28
 - Mi A2 packages, device patches and hosted build written
 
 ## Waiting on Shuvo
-- Phone backup and bootloader check output
+- A second copy of the phone backup on another disk
 
 ## Next
 1. Run the hosted Android build and fix what fails
 2. Write the Sailfish package and image build
-3. Confirm partition numbers from the backup
-4. Choose and check the LineageOS 18.1 base file
+3. Choose and check the LineageOS 18.1 base file

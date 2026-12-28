@@ -1,4 +1,4 @@
-# Partition numbers from the 2021 Mi A2 port. Check them against partition-list.txt from the backup before flashing.
+# Partition numbers from the 2021 Mi A2 port. They match the phone (checked 2026-12-28).
 	"jasmine_sprout")
         sed -i \
             -e 's block/bootdevice/by-name/abl_a mmcblk0p25 ' \
