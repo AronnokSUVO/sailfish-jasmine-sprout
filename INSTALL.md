@@ -21,7 +21,7 @@ Do not install the LineageOS zip itself in TWRP: phones with two slots install i
 2. `fastboot flash vendor_a vendor.img`
 3. `fastboot boot twrp.img`
 4. `adb shell twrp format data`, then check that `/data` is mounted as ext4.
-5. `adb shell twrp sideload`, then `adb sideload sailfishos-jasmine_sprout-release-5.2.0.23.zip`. It writes `boot_a` and unpacks Sailfish to `/data/.stowaways/sailfishos`.
+5. `adb shell twrp sideload`, then `adb sideload sailfishos-jasmine_sprout-release-5.2.0.23.zip`. It writes `boot_a` and unpacks Sailfish to `/data/.stowaways/sailfishos`. **In TWRP 3.7.0_9-0 the installer crashes although sideload reports success (KNOWN_ISSUES.md 15). Until that is fixed, unpack the root file system by hand and check every entry.**
 6. Before restarting, compare `boot_a` with `hybris-boot.img` from the zip, and check that `/data/.stowaways/sailfishos/etc/os-release` says 5.2.0.23.
 7. Restart. Watch for the USB network connection on the Mac. If the start stops early, `telnet 192.168.2.15 2323` (or port 23) gives the log.
 8. When Sailfish is running: `devel-su mi-a2-hardware-test`, then `--hands`.

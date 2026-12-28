@@ -35,6 +35,11 @@
 | 2026-12-28 | Hosted image build, run 52287037746 | Image built and its zip is intact, but it could not be saved: the files belonged to root. Fixed |
 | 2026-12-28 | Hosted image build, run 52289869613 | Pass, 7 minutes. Sailfish OS 5.2.0.23, installer 0.66 GB, system 1.58 GB, 788 packages |
 | 2026-12-28 | Image contents check, run 52292726295 | Every port file, hardware package and Android link in place; installer writes only `boot_a` and `userdata`. One false alarm (`rfkill` comes in another package). Not started on the phone |
+| 2026-12-28 | First start with a picture, start image from memory | Pass. Ran 12 minutes until restarted on purpose |
+| 2026-12-28 | Fixed start image written to `boot_a`, read back | Pass: identical, SHA-256 starts `90c7da13` |
+| 2026-12-28 | Start from the phone's own storage | Pass: Settings, touch and Wi-Fi in Shuvo's photo |
+| 2026-12-28 | `minisfservice` and `minimediaservice` with the added linker folder | Pass: link test 62 programs, both stay up. Not yet checked after a restart |
+| 2026-12-28 | `mi-a2-hardware-test`, automatic part | 40 of 41; the fingerprint bridge fails |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.
 
@@ -57,3 +62,13 @@ Stock Android 10, over USB while charging. Sailfish is compared with these numbe
 | Battery capacity (Android's estimate) | 2,760 of 3,010 mAh |
 
 Not measured: start-up time, battery drain and deep sleep, storage read speed, graphics speeds, storage scheduler, charging current.
+
+## Sailfish on this phone, first numbers, 2026-12-28
+| Measurement | Sailfish |
+| --- | --- |
+| Home screen process reports its size after | 16.8 s from kernel start |
+| Processor, idle | about 88% idle over 28 s, with keymaster restarting every 5 s |
+| Memory | 3731 MB total, 2466 MB available |
+| Compressed swap | 2 GB, unused |
+| Battery temperature | 35 °C, charging |
+| Governor | `interactive` on both clusters |

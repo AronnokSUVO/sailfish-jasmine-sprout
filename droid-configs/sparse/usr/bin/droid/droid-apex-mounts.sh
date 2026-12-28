@@ -34,8 +34,18 @@ done
 # Android's init made the list of library folders while /apex was still empty, so
 # programs that need a library from a package (qseecomd, for example) could not start.
 umask 022
-/system/bin/linkerconfig --target /linkerconfig || echo "Could not update the linker's settings" >&2
-chmod -R a+rX /linkerconfig
+if /system/bin/linkerconfig --target /linkerconfig; then
+    # Sailfish's own Android programs, such as minisfservice, are in a folder that the
+    # list doesn't know. Give them the same library locations as Android's programs.
+    list=/linkerconfig/ld.config.txt
+    line='dir.system = /usr/libexec/droid-hybris/system/bin/'
+    if ! grep -qxF "$line" "$list"; then
+        { echo "$line"; cat "$list"; } > "$list.new" && mv -f "$list.new" "$list"
+    fi
+    chmod -R a+rX /linkerconfig
+else
+    echo "Could not update the linker's settings" >&2
+fi
 
 # Tell the kernel log what is there
 echo "APEX packages: $(ls /apex | tr '\n' ' ')"
