@@ -1,0 +1,76 @@
+name: Build Sailfish packages
+
+# Stage 2: the Mi A2 packages, from the newest finished "Build Android parts" run.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Build Android parts]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'droid-configs/**'
+      - 'hal-version/**'
+      - 'scripts/build-sailfish-packages.sh'
+      - 'scripts/sailfish-sources.list'
+      - '.github/workflows/sailfish-packages.yml'
+
+concurrency:
+  group: sailfish-packages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  packages:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    env:
+      ANDROID_ROOT: /home/runner/hadk
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the Android parts
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=android-parts&per_page=1" --jq '.artifacts[0].workflow_run.id // empty')
+          [ -n "$id" ] || { echo "No finished Android build with saved parts yet." >&2; exit 1; }
+          echo "Android parts from run $id"
+          gh run download "$id" -n android-parts -D /tmp/parts
+          mkdir -p "$ANDROID_ROOT"
+          tar --zstd -xf /tmp/parts/android-parts.tar.zst -C "$ANDROID_ROOT"
+          rm -rf /tmp/parts
+
+      - name: Install the Sailfish SDK
+        run: scripts/install-sailfish-sdk.sh
+
+      - name: Build
+        run: /srv/sailfishos/sdks/sfossdk/sdk-chroot bash "$GITHUB_WORKSPACE/scripts/build-sailfish-packages.sh" "$ANDROID_ROOT"
+
+      - name: Show the end of the failed log
+        if: failure()
+        run: |
+          log=$(ls -t "$ANDROID_ROOT"/*.log "$ANDROID_ROOT"/hybris/*.log "$ANDROID_ROOT"/hybris/mw/*.log "$ANDROID_ROOT"/external/*.log 2>/dev/null | head -1)
+          [ -z "$log" ] || { echo "$log"; tail -150 "$log"; }
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-logs
+          path: |
+            /home/runner/hadk/*.log
+            /home/runner/hadk/hybris/*.log
+            /home/runner/hadk/hybris/mw/*.log
+            /home/runner/hadk/external/*.log
+          if-no-files-found: ignore
+
+      - name: Keep the packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: sailfish-packages
+          path: /home/runner/hadk/droid-local-repo/jasmine_sprout/*.rpm
+          if-no-files-found: error

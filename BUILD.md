@@ -14,7 +14,7 @@ Needs x86-64 Linux with bison, flex, bc and libssl-dev, and these compilers from
 
 The kernel commit is in `manifest/jasmine_sprout.xml`. Add `CONFIG_ONLY=1` in front to check only the options.
 
-## Android parts (not run yet)
+## Android parts (works, about 70 minutes on GitHub)
 
 The `Build Android parts` workflow downloads the source, runs `scripts/prepare-tree.sh` and builds `hybris-hal`.
 It saves the exact source versions it used as `exact-sources.xml`.
@@ -24,6 +24,11 @@ It saves the exact source versions it used as `exact-sources.xml`.
 `scripts/install-sailfish-sdk.sh` installs the Platform SDK, tooling and aarch64 target for 5.2.0.23 on x86-64 Linux, then compiles and runs a test program.
 The `Check the Sailfish SDK` workflow runs it on GitHub.
 
-## Sailfish packages and image (not written yet)
+## Sailfish packages (not run yet)
 
-Needs the output of the Android parts and the SDK.
+The `Build Sailfish packages` workflow takes the newest saved Android parts, installs the SDK and runs `scripts/build-sailfish-packages.sh`.
+Package sources are pinned in `scripts/sailfish-sources.list`.
+
+## Image (not written yet)
+
+Needs the packages above.
