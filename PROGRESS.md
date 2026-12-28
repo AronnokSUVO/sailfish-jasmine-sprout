@@ -19,3 +19,19 @@ Last session: 2026-12-28
 1. Rebuild the Android parts with the slot A fix, and get the Sailfish package build through
 2. Get the image build through (written, not run yet)
 3. Before the first install: Shuvo's explicit approval. It erases all storage on the phone
+
+## Stages to a finished system
+Each stage is measured on the phone before the next one starts.
+1. **Starts reliably:** installs, starts and restarts ten times without a failure; `mi-a2-hardware-test` report collected.
+2. **Hardware complete:** every part in HARDWARE_STATUS.md tested by hand, also after sleep.
+3. **Performance and battery:** measure start time, app launch, animation, memory, idle drain and deep sleep against the Android numbers. Then test one change at a time: disk scheduler, read-ahead, compressed memory, CPU and GPU settings, background services.
+4. **Safe for daily use:** data encryption, Android security controls enforced where possible, an update path that keeps user data, one week of use without a crash.
+5. **Native finish:** camera sizes and quality, display scaling, sounds, brightness curve, start-up logo, infrared app.
+6. **Android apps:** Waydroid, only after the system itself is stable.
+
+## Weak points found in the audit, 2026-12-28
+- Nothing has started on the phone yet, so every hardware claim is still unproven.
+- The kernel (4.4) and Qualcomm's driver files (security level 2021-07) no longer get updates.
+- The first image has no data encryption, and Android's security controls only log.
+- The LineageOS base comes from one unofficial builder.
+- Only slot A is supported, and there is no tested system update path.
