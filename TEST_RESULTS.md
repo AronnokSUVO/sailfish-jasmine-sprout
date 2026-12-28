@@ -27,6 +27,8 @@
 | 2026-12-28 | Hardware and sensor test on the phone, stock Android 10, over USB | No faults found. Several parts were only listed, not exercised (HARDWARE_STATUS.md) |
 | 2026-12-28 | Sailfish hardware test script with made-up device files | Pass: reports present and missing parts correctly. Not run on Sailfish |
 | 2026-12-28 | Hosted package build, run 52261271226 | droid-hal, settings, libhybris, sound, light and display packages all built. Stopped at the camera library, as expected: the older Android parts do not contain it |
+| 2026-12-28 | Android parts, run 52260221051 | Built in about 1 h 30 min |
+| 2026-12-28 | Port check on those parts, run 52274848114 | Pass: boot image, packages, and slot A names for system, vendor, modem, bluetooth and dsp |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.
 

@@ -51,5 +51,5 @@
 
 ## 11. Android's own power tuning script runs under Sailfish, 2026-12-28
 - `droid-power-tuning.timer` starts the vendor service `qcom-post-boot` after start-up. It sets processor scaling, core control, idle states, memory bandwidth, read-ahead and compressed swap.
-- Why: these are the values Android uses on this phone. Setting `sys.boot_completed` instead would also trigger unrelated Android actions.
+- Why: these are the values Android uses on this phone. Setting `sys.boot_completed` instead would also trigger unrelated Android actions. The kernel command line also starts with deep idle off (`lpm_levels.sleep_disabled=1`), and this script turns it on.
 - Later, after measuring: change the kernel's default governor too, so a failed service cannot leave the processor at full speed.
