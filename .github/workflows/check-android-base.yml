@@ -1,0 +1,52 @@
+# Downloads the LineageOS base file and reports what is in it. Nothing from it is saved or published.
+name: Check the Android base
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/check-android-base.py
+      - .github/workflows/check-android-base.yml
+permissions:
+  contents: read
+jobs:
+  base:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NAME: lineage-18.1-20231225-UNOFFICIAL-jasmine_sprout.zip
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          mkdir /tmp/base && cd /tmp/base
+          curl -fsSL --retry 4 -o "$NAME" "https://downloads.sourceforge.net/project/lineageos-jasmine-sprout/$NAME"
+          ls -l "$NAME"
+          sha256sum "$NAME"
+          echo "SourceForge's own checksums:"
+          curl -fsSL "https://sourceforge.net/projects/lineageos-jasmine-sprout/rss?path=/" | grep -A12 -F "$NAME" | grep -iE 'hash|filesize' | head -4 || true
+      - name: Check and unpack
+        run: python3 -I scripts/check-android-base.py "/tmp/base/$NAME" /tmp/base/out boot system vendor
+      - name: Report
+        run: |
+          cd /tmp/base/out
+          file *.img
+          mkdir s v
+          sudo mount -o ro,loop system.img s
+          sudo mount -o ro,loop vendor.img v
+          echo "=== versions"
+          sudo grep -hE '^ro\.(build\.(version\.(release|sdk|security_patch)|fingerprint|type|date)|product\.(system|vendor)\.(device|model)|vendor\.build\.(fingerprint|security_patch|version\.sdk)|treble.enabled|vndk\.version|board\.platform|hardware\.\S+)=' s/system/build.prop v/build.prop | sort -u
+          echo "=== top of system"; sudo ls s s/system | head -80
+          echo "=== vendor fstab"; sudo cat v/etc/fstab.qcom
+          echo "=== services: name and program"
+          sudo grep -rhE '^service ' v/etc/init v/etc/init/hw s/system/etc/init | awk '{print $2, $3}' | sort -u
+          echo "=== hardware services"; sudo ls v/bin/hw
+          echo "=== manifest"; sudo grep -hE '<name>|<version>|<fqname>|<instance>' v/etc/vintf/manifest.xml | tr -s ' \n' ' '
+          echo "=== parts this phone needs"
+          for f in lib/modules bin/rild bin/qmuxd bin/netmgrd bin/time_daemon firmware/tas2557_uCDSP.bin firmware/tfa98xx.cnt etc/sensors etc/audio etc/audio_policy_configuration.xml etc/mixer_paths.xml etc/selinux/precompiled_sepolicy firmware_mnt bt_firmware dsp; do
+            sudo test -e "v/$f" && echo "yes  $f" || echo "no   $f"
+          done
+          sudo find v -iname '*fpc*' -o -iname '*goodix*' -o -iname '*novatek*' -o -iname '*nt36*' -o -iname '*ak0991*' -o -iname '*ltr578*' -o -iname '*bmi120*' -o -iname '*bmi160*' | head -60
+          sudo find v -type f | wc -l
+          python3 -I "$GITHUB_WORKSPACE/scripts/check-boot-image.py" --help >/dev/null 2>&1 || true
+          strings -n 12 boot.img | grep -m3 -E 'Linux version|androidboot.hardware' || true
