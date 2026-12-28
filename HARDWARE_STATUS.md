@@ -91,3 +91,15 @@ Read on stock Android 10 over USB. No photos were taken. LineageOS may differ, s
 | Sound | Internal codec, one speaker on the right channel. Mixer file `mixer_paths_mtp.xml` (inferred) |
 | Heat | Android starts limiting speed at sensor temperatures of 41 to 46 °C |
 | Notification light | `red` on stock. The port's kernel names it `white` (device tree), as LineageOS's light service expects |
+
+## Touch, key and sensor test by hand, stock Android 10, 2026-12-28
+| Part | Result |
+| --- | --- |
+| Touch | X 10 to 1070 of 1079, Y 5 to 2155 of 2159; about 76 reports a second; 5 fingers seen. The driver offers 10, not confirmed |
+| Volume up | `KEY_VOLUMEUP` (115) from `gpio-keys` |
+| Volume down, power | `KEY_VOLUMEDOWN` (114) and `KEY_POWER` (116) from `qpnp_pon` |
+| Proximity | Switches between 0 (near) and 5 (far) |
+| Compass | Follows the phone; accuracy not checked |
+| Accelerometer, gyroscope | Respond |
+| Light | **Open:** 41 readings, all 0 lux. Dark room, covered sensor or a fault; repeat with a bright light |
+| Processor | Cores 0-3 at 634 to 1843 MHz, 4-7 at 1114 to 2208 MHz, `interactive` |
