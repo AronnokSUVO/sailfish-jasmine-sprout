@@ -15,6 +15,8 @@ unzip -tq "$zip"
 unzip -p "$zip" META-INF/com/google/android/updater-script > /tmp/updater-script
 grep -q 'jasmine_sprout' /tmp/updater-script && ! grep -q '%[A-Z_]*%' /tmp/updater-script ||
   { echo "The installer script is not complete." >&2; exit 1; }
+# The image tool runs as root
+sudo chown -R "$(id -u):$(id -g)" SailfishOS*-$DEVICE
 mkdir -p image
 mv "$zip" SailfishOS*-$DEVICE/*.packages image/
 cd image && sha256sum *.zip | tee SHA256SUMS && ls -lh
