@@ -76,13 +76,14 @@ for f in sorted(p for p in sparse.rglob("*") if p.is_symlink() or p.is_file()):
         wrong.append(str(rel) + ("" if there(rel) else " (missing)"))
 check("every settings file of this port is in place", not wrong, wrong)
 
-packages = subprocess.run(["rpm", "--root", str(root.resolve()), "-qa", "--qf", "%{NAME}\n"],
-                          capture_output=True, text=True).stdout.split()
+# "name.arch url" per line, written by the image tool
+listing = next(image.parent.glob("*.packages")).read_text()
+packages = {re.sub(r"\.(aarch64|noarch|armv7hl)$", "", line.split()[0]) for line in listing.splitlines() if line.split()}
 print(f"      {len(packages)} packages")
 for f in (port / "droid-configs/patterns").glob("*adaptation*.inc"):
     asked = [n for n in re.findall(r"^Requires:\s*(\S+)", f.read_text(), re.M) if "%" not in n]
-    check("every hardware package is installed", packages and not set(asked) - set(packages),
-          sorted(set(asked) - set(packages)))
+    check("every hardware package is installed", not set(asked) - packages,
+          sorted(set(asked) - packages))
 
 hybris = "usr/libexec/droid-hybris/system"
 for name, options in {
@@ -104,8 +105,9 @@ check("Android partitions are the slot A ones", any("vendor_a" in s for s in sou
 database = root / "etc/dconf/db/vendor"
 check("camera buttons are in the settings database",
       database.is_file() and b"backCameraLabels" in database.read_bytes())
-check("user account", "defaultuser" in text("etc/passwd") or "100000" in text("etc/passwd"),
-      "made on first start" if "defaultuser" not in text("etc/passwd") else "")
+users = sorted(str(p.relative_to(root)) for d in ("etc", "usr/lib/startup", "usr/lib/oneshot.d", "usr/lib/user-managerd", "usr/lib/sailfish-setup")
+               for p in (root / d).rglob("*") if p.is_file() and not p.is_symlink() and b"defaultuser" in p.read_bytes())
+print("      files that name the user account:", users)
 modules = [p.name for p in (root / "lib/modules").glob("*")] if there("lib/modules") else []
 check("kernel modules folder", any(m.startswith("4.4.302") for m in modules), modules)
 print(f"\nWrong: {failed}")

@@ -32,6 +32,6 @@ jobs:
           echo "Image from run $id"
           gh run download "$id" -n sailfish-image -D /tmp/image
           cd /tmp/image && sha256sum -c SHA256SUMS
-          sudo apt-get update -qq && sudo apt-get install -y -qq lbzip2 rpm >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq lbzip2 >/dev/null
       - name: Check the image
         run: sudo /usr/bin/python3 scripts/check-image.py /tmp/image/*.zip /tmp/rootfs
