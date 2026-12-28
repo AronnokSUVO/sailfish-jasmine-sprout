@@ -87,4 +87,17 @@ Test sound from `scripts/make-sound-test.py` at 79% volume, recorded with an iPh
 | 3.2 kHz | 4.8 / 5.1 dB | 4.0 / 3.6 dB |
 | 10 kHz | 5.8 / 5.0 dB | 5.4 / 5.4 dB |
 
-Verified: the compression is there without the tuning too. Harmonics at 1.27 kHz are about 6% with the tuning and 20% without. Not yet known: whether the amplifier or the iPhone's own level control causes the compression. A control recording of the same sound from a Mac is pending.
+Verified: the compression is there without the tuning too. Harmonics at 1.27 kHz are about 6% with the tuning and 20% without. The iPhone's own level control caused much of the compression above 2.5 kHz, as the Mac recordings below show.
+
+## Gaps in playback, recorded with the Mac, 2026-12-28
+Same test sound and volume, recorded with Voice Memos on the Mac, two plays each. The screen went off during each play, which switches the proximity sensor on for about 7.5 s. The loud sweep should start 13.8000 s after the quiet one.
+
+| | Tuning off | Tuning on |
+| --- | --- | --- |
+| Quiet to loud start | 13.877 / 13.827 s | 13.800 / 13.800 s |
+| Time lost by the end of the loud sweep | 77 / 27 ms | 0 / 0 ms |
+| Noise bursts in the loud sweep | 25 / 10 | 2 single clicks / 0 |
+| Loud minus quiet, 500 to 2500 Hz (12 = no compression) | about 7 to 9 dB | about 7 to 9 dB |
+| Harmonics, 1.27 to 2 kHz, loud | about 9 to 10% | about 9 to 10% |
+
+Shuvo, by ear: "fer fer" with the tuning off, gone with it on. The two single clicks came just before the screen went off, without lost time.

@@ -14,7 +14,7 @@ files and the LineageOS 18.1 kernel source. Many parts have several suppliers, s
 | Calls over 4G | Qualcomm IMS services present | needs investigation | Untested |
 | Rear camera | Sony IMX486 and IMX376 | droidmedia | Opens in the camera app; photos and video untested |
 | Front camera | Sony IMX376 | droidmedia | Opens in the camera app; photos and video untested |
-| Sound | TI TAS2557 or NXP TFA98xx speaker amplifier | PulseAudio droid modules | Ringtones play well (Shuvo); microphone, earpiece and headset untested |
+| Sound | TI TAS2557 or NXP TFA98xx speaker amplifier | PulseAudio droid modules | Ringtones and music play without gaps with the stock tuning (Shuvo, recordings); microphone, earpiece and headset untested |
 | GPS | Qualcomm, service 1.0 | geoclue binder provider | Service up, no position tested |
 | Fingerprint | FPC or Goodix | sailfish-fpd | Works (Shuvo, 2026-12-28) |
 | Motion, light, proximity | Android sensors service 1.0 | sensorfw binder | Rotation works (Shuvo); light and proximity untested by hand |
