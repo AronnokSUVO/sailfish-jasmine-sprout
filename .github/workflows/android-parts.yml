@@ -74,7 +74,7 @@ jobs:
           breakfast lineage_jasmine_sprout-userdebug
           set -o pipefail
           export TEMPORARY_DISABLE_PATH_RESTRICTIONS=true
-          make -j4 hybris-hal droidmedia 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          make -j4 hybris-hal libdroidmedia libminisf minimediaservice minisfservice 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: Report sizes
         if: always()
