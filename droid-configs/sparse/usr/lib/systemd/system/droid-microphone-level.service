@@ -1,0 +1,13 @@
+[Unit]
+Description=Set the microphone level for video recordings
+RequiresMountsFor=/vendor
+# PulseAudio reads the list when it starts
+Before=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/droid/droid-microphone-level.sh
+
+[Install]
+WantedBy=multi-user.target

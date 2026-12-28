@@ -1,6 +1,6 @@
 # Install Sailfish OS on the Mi A2
 
-Not run yet. **This erases the phone.** Only for Xiaomi Mi A2 (`jasmine_sprout`), bootloader unlocked, slot A active. Flash nothing without Shuvo's explicit approval.
+**Installing over stock Android erases the phone.** A later Sailfish build installs next to the old one, see "Install a newer build". Only for Xiaomi Mi A2 (`jasmine_sprout`), bootloader unlocked, slot A active. Flash nothing without Shuvo's explicit approval.
 
 ## Files
 | File | From |
@@ -21,12 +21,17 @@ Do not install the LineageOS zip itself in TWRP: phones with two slots install i
 2. `fastboot flash vendor_a vendor.img`
 3. `fastboot boot twrp.img`
 4. `adb shell twrp format data`, then check that `/data` is mounted as ext4.
-5. `adb shell twrp sideload`, then `adb sideload sailfishos-jasmine_sprout-release-5.2.0.23.zip`. It writes `boot_a` and unpacks Sailfish to `/data/.stowaways/sailfishos`. **In TWRP 3.7.0_9-0 the installer crashes although sideload reports success (KNOWN_ISSUES.md 15). Until that is fixed, unpack the root file system by hand and check every entry.**
+5. `adb push sailfishos-jasmine_sprout-release-5.2.0.23.zip /data/`, then `adb shell twrp install /data/sailfishos-jasmine_sprout-release-5.2.0.23.zip`. The installer (`installer/update-binary`) unpacks Sailfish to `/data/.stowaways/sailfishos`, then writes `boot_a`. Read its messages: the last one must be `Done.`
 6. Before restarting, compare `boot_a` with `hybris-boot.img` from the zip, and check that `/data/.stowaways/sailfishos/etc/os-release` says 5.2.0.23.
 7. Restart. Watch for the USB network connection on the Mac. If the start stops early, `telnet 192.168.2.15 2323` (or port 23) gives the log.
 8. When Sailfish is running: `devel-su mi-a2-hardware-test`, then `--hands`.
 
 No bootloader or modem partition is written. Slot B is not touched.
+
+## Install a newer build
+Steps 3 and 5 to 8 only. Do not format data. The old system stays in `/data/.stowaways/sailfishos.previous`, with its boot image in `/data/.stowaways/boot.previous`. The new one starts with the first-start questions; copy photos, videos and music over from the old `home` folder.
+
+To go back, in TWRP: rename `sailfishos` to something else, `sailfishos.previous` to `sailfishos`, and write `boot.previous` to `boot_a`. Delete the old system only once the new one has proven itself. The installer removes an older `sailfishos.previous` itself.
 
 ## Way back to stock Android
 1. Hold power and volume down until fastboot appears.

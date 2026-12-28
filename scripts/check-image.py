@@ -41,12 +41,9 @@ with zipfile.ZipFile(image) as z:
     names = z.namelist()
     archives = [n for n in names if n.endswith(".tar.bz2")]
     check("one system archive in the zip", len(archives) == 1, archives)
-    script = z.read("META-INF/com/google/android/updater-script").decode()
+    script = z.read("META-INF/com/google/android/update-binary")
     boot = z.read("hybris-boot.img")
-    writes = set(re.findall(r'"(/dev/block/[^"]+)"', script))
-    allowed = {f"/dev/block/bootdevice/by-name/{p}" for p in ("boot_a", "userdata")}
-    check("installer only touches boot_a and userdata", writes == allowed, sorted(writes))
-    check("installer unpacks the archive in the zip", archives[0] in script)
+    check("installer is this port's script", script == (port / "installer/update-binary").read_bytes())
     root.mkdir(parents=True, exist_ok=True)
     with z.open(archives[0]) as source:
         unpack = subprocess.Popen(["tar", "--numeric-owner", "-x", "-I", "lbzip2", "-C", str(root)],

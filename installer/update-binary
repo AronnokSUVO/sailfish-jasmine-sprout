@@ -1,0 +1,85 @@
+#!/sbin/sh
+# Installs Sailfish OS on the Mi A2 from TWRP. Takes the place of Android's own
+# installer program, which crashes in TWRP 3.7.0_9-0 before its first line.
+#
+# The Sailfish that is already there is moved aside, with its boot image, and never
+# deleted before the new one is complete. To go back to it, see INSTALL.md.
+#
+# TWRP starts this with: API-version, number of the output channel, the zip.
+# ROOT is only set by scripts/test-installer.sh.
+
+out=/proc/self/fd/$2
+zip=$3
+ROOT=${ROOT:-}
+data=$ROOT/data
+boot=$ROOT/dev/block/bootdevice/by-name/boot_a
+base=$data/.stowaways
+live=$base/sailfishos
+new=$base/sailfishos.new
+previous=$base/sailfishos.previous
+
+say() { printf 'ui_print %s\nui_print\n' "$1" >> "$out"; }
+stop() { say "FAILED: $1"; [ -z "$2" ] || say "$2"; exit 1; }
+kept="Nothing was changed: the installed system is as it was."
+
+say "Sailfish OS for Xiaomi Mi A2"
+
+case "$(getprop ro.product.device) $(getprop ro.build.product)" in
+    *jasmine*) ;;
+    *) stop "this is not a Mi A2" "$kept" ;;
+esac
+[ "$(getprop ro.boot.slot_suffix)" = _a ] || stop "slot A is not the active slot" "$kept"
+[ -e "$boot" ] || stop "no boot partition for slot A" "$kept"
+grep -q " $data ext4 " "$ROOT/proc/mounts" || mount -t ext4 /dev/block/bootdevice/by-name/userdata "$data" ||
+    stop "the storage could not be opened" "$kept"
+
+archive=$(unzip -l "$zip" | sed -n 's/.* \([^ /]*\.tar\.bz2\)$/\1/p')
+[ -n "$archive" ] || stop "no system in this file" "$kept"
+
+mkdir -p "$base"
+rm -rf "$new"
+free=$(df -Pk "$data" | awk 'END { print $4 }')
+[ "$free" -gt 6000000 ] || stop "less than 6 GB free" "$kept"
+
+say "Unpacking the system. This takes several minutes."
+mkdir "$new"
+# "done" is only written when unzip and tar both succeed
+rm -f "$base/.unpacked"
+{ unzip -p "$zip" "$archive" && touch "$base/.unpacked"; } | tar --numeric-owner -xjf - -C "$new"
+result=$?
+if [ "$result" != 0 ] || [ ! -e "$base/.unpacked" ] || ! grep -q sailfishos "$new/etc/os-release"; then
+    rm -rf "$new" "$base/.unpacked"
+    stop "the system could not be unpacked" "$kept"
+fi
+rm -f "$base/.unpacked"
+
+image=$base/hybris-boot.new
+unzip -p "$zip" hybris-boot.img > "$image" && [ -s "$image" ] || { rm -rf "$new"; stop "no boot image in this file" "$kept"; }
+size=$(wc -c < "$image")
+sync
+
+say "Keeping the present system as sailfishos.previous"
+if [ -d "$live" ]; then
+    rm -rf "$previous" "$base/boot.previous"
+    cat "$boot" > "$base/boot.previous" && cmp "$boot" "$base/boot.previous" ||
+        { rm -rf "$new" "$image" "$base/boot.previous"; stop "could not save the present boot image" "$kept"; }
+    mv "$live" "$previous" || stop "could not move the present system aside" "$kept"
+fi
+mv "$new" "$live" || { mv "$previous" "$live"; stop "could not put the new system in place" "$kept"; }
+
+say "Writing the boot image to slot A"
+cat "$image" > "$boot"
+sync
+if ! head -c "$size" "$boot" | cmp - "$image"; then
+    if [ -d "$previous" ]; then
+        cat "$base/boot.previous" > "$boot"
+        mv "$live" "$new" && mv "$previous" "$live"
+        sync
+        stop "the boot image could not be written" "The previous system was put back. Do not restart before checking boot_a."
+    fi
+    stop "the boot image could not be written" "Do not restart before checking boot_a."
+fi
+rm -f "$image"
+sync
+say "Done. Slot B was not touched."
+exit 0
