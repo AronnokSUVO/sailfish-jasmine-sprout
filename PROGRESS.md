@@ -12,13 +12,13 @@ Last session: 2026-12-28
 - Full check of the port before building: boot chain, packages, kernel, hardware settings (DECISIONS.md 7 to 10)
 - LineageOS 18.1 base file chosen and checked
 - Android base written to slot A and Sailfish installed by hand, with Shuvo's approval; stock Android stays on slot B
-- Sailfish 5.2.0.23 starts from the phone's own storage (stage 1: first of ten starts)
+- Sailfish 5.2.0.23 starts from the phone's own storage (stage 1: second of ten starts without help from the Mac)
 
 ## Waiting on Shuvo
 - An OK for each restart while testing, and a new yes for every write to `boot_a`
 
 ## Next
-1. Prove and fix the key storage crash (KNOWN_ISSUES.md 20), then the fingerprint bridge (21)
+1. Start the next full build, which includes the patch date fix
 2. Test sound, Bluetooth, GPS, cameras and sensors by hand
 3. Build a full image with every proven fix, and repair the zip installer (KNOWN_ISSUES.md 15)
 4. Remove the testing-only files from the phone: `50-test.conf` (journald), `android-log-test.service`, SSH keys
