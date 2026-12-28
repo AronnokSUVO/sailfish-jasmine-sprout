@@ -12,5 +12,6 @@
 | 2026-12-28 | Port partition numbers against the phone | Every number matches, but rule order garbled `persistbak` and `mdtpsecapp`. Reordered; all slot A and shared names now resolve correctly |
 | 2026-12-28 | Hosted Android build, run 52230159426 | Failed during download: a leftover submodule link in Android's pybind11 no longer exists. Fixed by not fetching every project's submodules |
 | 2026-12-28 | Hosted Android build, run 52232642626 | Download passed. Failed 11 minutes in: `org.lineageos.settings.resources` was missing. Fixed by adding LineageOS's `devicesettings` project |
+| 2026-12-28 | Hosted Android build, run 52236105665 | Component check passed. Failed 3 minutes into the build: Android's WebView project no longer has `Android.mk`. Fixed by leaving WebView out |
 
 Kernel output `Image.gz-dtb`, SHA-256 `f2bb46a0b16d8ec0ef900dbe089b996541edbf671fd0728155bb098007652b5f`.
