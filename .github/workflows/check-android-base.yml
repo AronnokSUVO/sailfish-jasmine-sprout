@@ -50,3 +50,14 @@ jobs:
           sudo find v -iname '*fpc*' -o -iname '*goodix*' -o -iname '*novatek*' -o -iname '*nt36*' -o -iname '*ak0991*' -o -iname '*ltr578*' -o -iname '*bmi120*' -o -iname '*bmi160*' | head -60
           sudo find v -type f | wc -l
           strings -n 12 boot.img | grep -m3 -E 'Linux version|androidboot.hardware' || true
+      - name: Wi-Fi, Bluetooth and GPS
+        run: |
+          cd /tmp/base/out
+          echo "=== settings"; sudo grep -hiE 'blue|bdaddr|wlan|wifi|gps|gnss|loc\.' v/build.prop v/default.prop s/system/build.prop | sort -u
+          echo "=== start files"
+          for f in $(sudo grep -rlE 'bluetooth@|gnss@|loc_launcher|cnss|wifi@|netmgrd|pd-mapper|rmt_storage|tftp_server|bdaddr' v/etc/init v/bin/*.sh); do echo "--- $f"; sudo grep -nE -A9 '^service .*(bluetooth@|gnss@|loc_launcher|cnss|wifi@|pd-mapper|rmt_storage|tftp_server)|bdaddr' "$f" | head -90; done
+          echo "=== Bluetooth address and firmware names"
+          for f in $(sudo grep -rlE 'bdaddr|bt_nv|btnvtool' v/bin v/lib64 v/lib); do echo "--- $f"; sudo strings "$f" | grep -iE 'bdaddr|bt_nv|btnv|bt_firmware|/persist|/data/vendor/bluetooth|\.tlv|\.bin$' | sort -u | head -30; done
+          echo "=== Wi-Fi files"; sudo ls -lR v/firmware/wlan v/etc/wifi; sudo grep -vE '^#|^$' v/etc/wifi/WCNSS_qcom_cfg.ini | head -200
+          echo "=== GPS files"; sudo ls v/bin | grep -iE 'loc|xtra|gps|gnss|slim|lowi'; sudo grep -vE '^#|^\s*$' v/etc/izat.conf | tr '\n' ';' ; sudo grep -hE 'XTRA|SUPL' v/etc/gps.conf
+          sudo strings v/bin/xtra-daemon v/bin/xtwifi-client 2>/dev/null | grep -iE 'https?://|xtra.*bin' | sort -u | head
