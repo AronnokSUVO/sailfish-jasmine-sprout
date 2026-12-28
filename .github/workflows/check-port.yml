@@ -34,3 +34,20 @@ jobs:
           gh run download "$id" -n android-parts -D /tmp/parts
           mkdir /tmp/tree && tar --zstd -xf /tmp/parts/android-parts.tar.zst -C /tmp/tree
       - run: python3 scripts/check-boot-image.py /tmp/tree
+
+  image-packages:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-solv createrepo-c >/dev/null
+      - name: Get the packages
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=image-input&per_page=1" --jq '.artifacts[0].workflow_run.id // empty')
+          gh run download "$id" -n image-input -D /tmp/input
+          mkdir -p /tmp/root && tar -xf /tmp/input/image-input.tar -C /tmp/root
+      - name: Check that they can be installed together
+        run: /usr/bin/python3 scripts/check-image-packages.py /tmp/root 5.2.0.23
