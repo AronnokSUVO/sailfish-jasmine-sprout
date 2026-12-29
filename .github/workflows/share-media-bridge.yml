@@ -20,6 +20,7 @@ jobs:
           git checkout -q --orphan test-media-bridge
           git rm -rfq .
           gh run download "$id" -n media-bridge -D files
+          gh run download "$id" -n hybris-boot -D files/boot
           (cd files && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum | tee SHA256SUMS && file $(find . -type f))
           git config user.name Shuvo
           git config user.email AronnokShuvo@users.noreply.github.com
