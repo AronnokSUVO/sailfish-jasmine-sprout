@@ -134,3 +134,9 @@ Wi-Fi settings, one restart each, 3000 UDP packets and two downloads on the phon
 With LineageOS's own Wi-Fi file (80 MHz), kept: 14 of 14 joins held (6 forced from 2.4 to 5 GHz, 8 normal), 109 MB in 27 s without a disconnect, answer after 1 s following 10 minutes with the screen off (50 suspends). After a restart Wi-Fi was back in 38 s.
 
 Respond after that restart, not yet tried by hand: 10 sensors listed, Bluetooth controller, fingerprint service, GNSS service, both SIM slots (no card seen), the clock service's capability.
+
+## Going back, 2026-12-29
+- Shuvo by hand (first version, 05:26): the swipe from the left edge works and "looks good"; wanted it faster, smoother and without an arrow. Second version on the phone since 05:41, not judged yet.
+- Test app, first version (Sailfish's timing) against second, time until the page rests: quick flick 398 to 299 ms, long slow swipe 354 to 302, long and held 301 to 318 (no gain), sliding back 355 to 280. The test itself adds 40 to 60 ms.
+- 12 of 12 simulated drags as planned (first version). Not tested: landscape, open keyboard, taps at the very edge, pages whose content scrolls sideways.
+- Not measured: frame times and input rate. The kernel raises no clock on touch (`input_boost_freq` 0), a possible cause of remaining stutter.

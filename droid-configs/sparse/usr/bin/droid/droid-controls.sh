@@ -16,13 +16,15 @@ done
 
 result=0
 
-# file, then the pairs "id=part" that must each be found exactly once
+# file, the number of measures that differ for light ambiences because a glow is wider
+# there (a solid line would stick out behind the knob), then the pairs "id=part" that must each be found exactly once
 change() {
     file=$folder/$1
     new=/run/droid-controls-$1
-    shift
+    glow=$2
+    shift 2
     grep -q " $file " /proc/mounts && return
-    if [ "$(grep -cE '^ *GlassItem \{$' "$file")" = $# ] && awk -v pairs="$*" '
+    if [ "$(grep -cE '^ *GlassItem \{$' "$file")" = $# ] && awk -v pairs="$*" -v glow="$glow" '
         BEGIN { n = split(pairs, p, " "); for (i = 1; i <= n; i++) { split(p[i], q, "="); part[q[1]] = q[2] } }
         # The files of this folder need the import to find the new parts
         !body && /^import "private"$/ { private = 1 }
@@ -32,9 +34,13 @@ change() {
             sub(/GlassItem/, part[$2], held); print held
             delete part[$2]; held = ""; done++
         }
+        glow {
+            edited += sub(/\(slider\.colorScheme === Theme\.LightOnDark \? 1 : 2\) \* /, "")
+            edited += sub(/\(slider\.colorScheme === Theme\.DarkOnLight \? 1\.0 : 0\.5\)/, "0.5")
+        }
         /^ *GlassItem \{$/ { held = $0; next }
         { print }
-        END { exit done != n || held != "" }
+        END { exit done != n || held != "" || edited + 0 != glow }
     ' "$file" > "$new"; then
         chmod 644 "$new"
         mount --bind "$new" "$file" || result=1
@@ -45,7 +51,7 @@ change() {
     fi
 }
 
-change TextSwitch.qml indicator=AmbienceSwitch
-change Switch.qml indicator=AmbienceSwitch
-change Slider.qml background=AmbienceSliderLine progressBar=AmbienceSliderLine highlight=AmbienceSliderKnob
+change TextSwitch.qml 0 indicator=AmbienceSwitch
+change Switch.qml 0 indicator=AmbienceSwitch
+change Slider.qml 2 background=AmbienceSliderLine progressBar=AmbienceSliderLine highlight=AmbienceSliderKnob
 exit $result
