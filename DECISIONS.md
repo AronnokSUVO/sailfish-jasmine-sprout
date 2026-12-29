@@ -69,5 +69,9 @@
 
 ## 15. Going back: left edge, 2026-12-29 (in work)
 - Shuvo's wish: a modern way back that stays Sailfish. Findings: an edge swipe on either side opens the home screen, though the same movement means "back" on iOS and Android; back needs 11 mm inside the page and ignores speed; only the dot in the top corner shows it.
-- Choice: left edge goes back while there is a page to go back to (Cancel in dialogs), else home; right edge always home; quick flicks count; an arrow replaces the dot. Top, bottom and pulley menus stay.
+- Choice: left edge goes back while there is a page to go back to (Cancel in dialogs), else home; right edge always home; quick flicks count. Nothing is drawn at the edge (Shuvo turned down an arrow and a light that were tried first). Top, bottom and pulley menus stay.
 - Way: the app sets one window bit (`Qt.BypassWindowManagerHint`, used by nothing else here); the compositor then leaves the left edge to the app, whose page stack already follows the finger.
+
+## 16. Switches and sliders without the glow, 2026-12-29
+- Shuvo's wish: something modern and mature that suits the other icons. From three drawings Shuvo chose the round button with a thin tick, like the round buttons of the top menu; pill and small slider were turned down. Sliders take the solid line and knob of the top menu.
+- Way: `AmbienceSwitch`, `AmbienceSliderLine` and `AmbienceSliderKnob` have the size and properties of a GlassItem, so `droid-controls.sh` changes only the type names in copies of TextSwitch, Switch and Slider. Logic, sizes and all apps' code stay the same.
