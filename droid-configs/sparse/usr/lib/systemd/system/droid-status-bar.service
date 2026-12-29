@@ -1,0 +1,13 @@
+[Unit]
+Description=Show the battery on the right and hide the network without a SIM
+RequiresMountsFor=/usr/share/lipstick-jolla-home-qt5
+# The home screen reads the file when it starts
+Before=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/droid/droid-status-bar.sh
+
+[Install]
+WantedBy=multi-user.target

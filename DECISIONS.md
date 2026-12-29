@@ -57,3 +57,11 @@
 
 ## 12. Device lock with fingerprint: `sailfish-devicelock-fpd`, 2026-12-28
 - It cannot be installed next to `jolla-devicelock-daemon-encsfa`. Jolla's Sony ports with a fingerprint reader and the 2021 Mi A2 port use the fingerprint one alone, so this port does too.
+
+## 13. Two microphones for recordings, 2026-12-29
+- `primary input` in our sound list offers stereo again, so the driver takes the two-microphone path (`speaker-stereo-dmic-ef`), and `droid-microphone-level.sh` raises both by 18 dB.
+- Why: compared with one microphone, speech is about 9 dB louder without clipping, 100 to 500 Hz no longer stands out by 9 to 12 dB, and there is more above 6 kHz. One recording each; Shuvo: "sound looks good". Not checked: other recordings that use the same path, such as voice notes.
+
+## 14. Status bar: battery on the right, no empty SIM icon, 2026-12-29
+- Shuvo's wish. `AmbienceBattery.qml` is our own drawing; it takes its colours from the ambience and has no running animation, to save power.
+- `droid-status-bar.sh` lays a changed copy over Jolla's `StatusArea.qml` at start. Jolla's file is proprietary and stays out of this repository and untouched on the phone. If an update changes the lines the script needs, the original shows.
