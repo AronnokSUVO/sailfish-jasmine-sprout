@@ -62,7 +62,7 @@ awk -v battery="$battery" -v network="$network" -v modem="$modem" \
         print "                updatesEnabled: statusArea.recentlyOnDisplay"
         print "            }"
         print
-        print "                visible: !ambienceWifi.shown"
+        print "                visible: !ambienceWifi.shown && width > 0"
         next
     }
     $0 == network {

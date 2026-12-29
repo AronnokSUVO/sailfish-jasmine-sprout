@@ -65,3 +65,9 @@
 ## 14. Status bar: battery on the right, no empty SIM icon, 2026-12-29
 - Shuvo's wish. `AmbienceBattery.qml` is our own drawing; it takes its colours from the ambience and has no running animation, to save power.
 - `droid-status-bar.sh` lays a changed copy over Jolla's `StatusArea.qml` at start. Jolla's file is proprietary and stays out of this repository and untouched on the phone. If an update changes the lines the script needs, the original shows.
+- Since 05:06 on 2026-12-29 Wi-Fi and Bluetooth are drawn in the same style (`AmbienceWifi.qml`, `AmbienceBluetooth.qml`). Mobile data and a shared connection keep Sailfish's own icons. Not tested: a connected Bluetooth device, weak signal, a shared connection.
+
+## 15. Going back: left edge, 2026-12-29 (in work)
+- Shuvo's wish: a modern way back that stays Sailfish. Findings: an edge swipe on either side opens the home screen, though the same movement means "back" on iOS and Android; back needs 11 mm inside the page and ignores speed; only the dot in the top corner shows it.
+- Choice: left edge goes back while there is a page to go back to (Cancel in dialogs), else home; right edge always home; quick flicks count; an arrow replaces the dot. Top, bottom and pulley menus stay.
+- Way: the app sets one window bit (`Qt.BypassWindowManagerHint`, used by nothing else here); the compositor then leaves the left edge to the app, whose page stack already follows the finger.
