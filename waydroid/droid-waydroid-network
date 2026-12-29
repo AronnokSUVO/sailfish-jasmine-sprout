@@ -5,6 +5,8 @@
 # card then splits them itself. An error here stops the start of Android, on purpose.
 # Sailfish has no ethtool package, so this uses the same kernel call from Python.
 [ -n "${LXC_PID:-}" ] || { echo "no container process"; exit 1; }
+# Only for testing a kernel that has the driver fix; /run is empty again after a restart.
+[ ! -e /run/droid-waydroid-keep-large-packets ] || { echo "large packets left on for a test"; exit 0; }
 exec nsenter -t "$LXC_PID" -n python3 -I - <<'P'
 import array, fcntl, socket, struct, sys
 SIOCETHTOOL = 0x8946
