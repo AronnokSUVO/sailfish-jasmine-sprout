@@ -1,0 +1,40 @@
+
+type: package
+match_type: glob
+case_sensitive: on
+solvable_name: droid-config-jasmine_sprout*
+
+type: package
+match_type: glob
+case_sensitive: on
+solvable_name: droid-hal-jasmine_sprout*
+
+type: package
+match_type: glob
+case_sensitive: on
+solvable_name: droid-hal-version-jasmine_sprout
+
+type: package
+match_type: glob
+case_sensitive: on
+solvable_name: libhybris*
+
+type: package
+match_type: glob
+case_sensitive: on
+solvable_name: droidmedia*
+
+type: package
+match_type: glob
+case_sensitive: on
+solvable_name: pulseaudio-modules-droid*
+
+type: package
+match_type: glob
+case_sensitive: on
+solvable_name: qt5-qpa-hwcomposer-plugin
+
+type: package
+match_type: glob
+case_sensitive: on
+solvable_name: patterns-sailfish-device-*
