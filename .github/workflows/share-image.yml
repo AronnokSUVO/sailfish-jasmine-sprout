@@ -7,6 +7,11 @@ on:
       key:
         description: RSA public key of the receiver (PEM, base64 in one line)
         required: true
+      what:
+        description: The whole image, or only the newest start image
+        type: choice
+        options: [sailfish-image, hybris-boot]
+        default: sailfish-image
 permissions:
   contents: write
   actions: read
@@ -17,16 +22,19 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       KEY: ${{ inputs.key }}
+      WHAT: ${{ inputs.what }}
     steps:
       - run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=sailfish-image&per_page=1" --jq '.artifacts[0].workflow_run.id // empty')
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$WHAT&per_page=1" --jq '.artifacts[0].workflow_run.id // empty')
           [ -n "$id" ] || { echo "No finished image yet." >&2; exit 1; }
-          gh run download "$id" -R "$GITHUB_REPOSITORY" -n sailfish-image -D image
+          gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$WHAT" -D image
+          # The start image comes without a list of checksums
+          [ "$WHAT" = sailfish-image ] || (cd image && sha256sum hybris-boot.img > SHA256SUMS)
           (cd image && sha256sum -c SHA256SUMS)
           printf %s "$KEY" | base64 -d > key.pem
           openssl pkey -pubin -in key.pem -noout
           openssl rand -hex 32 > secret
-          openssl enc -aes-256-ctr -pbkdf2 -iter 100000 -md sha256 -salt -pass file:secret -in image/*.zip -out image.zip.enc
+          openssl enc -aes-256-ctr -pbkdf2 -iter 100000 -md sha256 -salt -pass file:secret -in "$(ls image/*.zip image/*.img 2>/dev/null)" -out image.zip.enc
           openssl pkeyutl -encrypt -pubin -inkey key.pem -pkeyopt rsa_padding_mode:oaep -in secret -out secret.enc
           rm secret
           cp image/SHA256SUMS .
