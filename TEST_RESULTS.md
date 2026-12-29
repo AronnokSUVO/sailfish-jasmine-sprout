@@ -101,3 +101,14 @@ Same test sound and volume, recorded with Voice Memos on the Mac, two plays each
 | Harmonics, 1.27 to 2 kHz, loud | about 9 to 10% | about 9 to 10% |
 
 Shuvo, by ear: "fer fer" with the tuning off, gone with it on. The two single clicks came just before the screen went off, without lost time.
+
+## Wi-Fi, video and image checks on the phone, 2026-12-29
+| Test | Result |
+| --- | --- |
+| Forced joins to 5560 MHz at 80 MHz width, no sleep | 15 of 18 lost the router after 3.1 to 4.0 s (power saving off: 9 of 9, on: 6 of 9) |
+| The same at 20 MHz | 4 of 4 held; the test stopped early |
+| Moves from 5560 to 2437 MHz, driver roaming on and off | 16 of 16 failed after 4.1 s |
+| Last 4K video decoded with droidmedia 8b82f5e and the stop-order patch, no screen or sound | 6 full runs and 2 stopped midway without an abort. The old library was not run in the same test |
+| Processor deep idle | `sleep_disabled` is N after `qcom-post-boot`; deepest state used about 95% of 30 minutes |
+| Rehearsal image against the first image | 35,708 entries, no difference in kind, mode, owner or link over the 35,688 common ones |
+| New start image against the working one | Same header, command line, kernel options and start files; other compiler, so it still needs its own start test |
