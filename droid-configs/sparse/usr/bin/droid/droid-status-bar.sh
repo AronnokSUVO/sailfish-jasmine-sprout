@@ -48,7 +48,9 @@ block=$(sed -n "/^$battery\$/,/^            }\$/p" "$file")
 awk -v battery="$battery" -v network="$network" -v modem="$modem" \
     -v bluetooth="$bluetooth" -v connection="$connection" -v clock="$clock" '
     $0 == clock {
-        print "                font { pixelSize: Math.round(Theme.fontSizeMedium * 0.92); family: Theme.fontFamilyHeading }"
+        print "                font { pixelSize: Math.round(Theme.fontSizeMedium * 0.96); family: Theme.fontFamilyHeading }"
+        print "                // The middle of the digits is a little below the middle of the text"
+        print "                y: -Math.round(Theme.pixelRatio)"
         next
     }
     $0 == battery { skip = 1 }
@@ -94,7 +96,7 @@ awk -v battery="$battery" -v network="$network" -v modem="$modem" \
 ' "$file" > "$new" || stop "right side"
 
 # 6 lines out, 2 changed into 4, 6 new ones; 1 more for Bluetooth and
-# 8 more for Wi-Fi: 11 more than before
-[ $(wc -l < "$new") -eq $(($(wc -l < "$file") + 11)) ] || stop "number of lines"
+# 8 more for Wi-Fi and 2 for the clock: 13 more than before
+[ $(wc -l < "$new") -eq $(($(wc -l < "$file") + 13)) ] || stop "number of lines"
 chmod 644 "$new"
 mount --bind "$new" "$file"
