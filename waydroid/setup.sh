@@ -13,7 +13,7 @@ SESSION=/usr/libexec/droid-waydroid-session
 NETWORK=/usr/libexec/droid-waydroid-network
 VIBRATOR=/etc/systemd/system/droid-waydroid-vibrator.service
 DROPIN=/etc/systemd/system/waydroid-container.service.d/10-jasmine_sprout.conf
-PACKAGES="waydroid waydroid-runner waydroid-gbinder-config-hybris"
+PACKAGES="waydroid waydroid-gbinder-config-hybris"
 REPO=sailfishos-chum
 SF=https://downloads.sourceforge.net/project/waydroid/images
 # With Google Play: Shuvo uses Chrome, Gmail, Photos and Drive.
