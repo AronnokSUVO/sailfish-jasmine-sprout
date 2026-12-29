@@ -38,6 +38,7 @@ jobs:
       # File names, owners, modes and the packages' own list of file capabilities, without
       # contents. The Mac compares them with the phone after an install.
       - name: Share the file list
+        if: ${{ !cancelled() }}
         run: |
           mkdir /tmp/list
           (cd /tmp/image && cp SHA256SUMS /tmp/list/)
