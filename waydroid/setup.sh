@@ -13,9 +13,10 @@ DROPIN=/etc/systemd/system/waydroid-container.service.d/10-jasmine_sprout.conf
 PACKAGES="waydroid waydroid-runner waydroid-gbinder-config-hybris"
 REPO=sailfishos-chum
 SF=https://downloads.sourceforge.net/project/waydroid/images
+# With Google Play: Shuvo uses Chrome, Gmail, Photos and Drive.
 # Android 11 to match the phone's Android 11 drivers. Android 13 images expect a newer kernel than 4.4.
-SYSTEM_URL=$SF/system/lineage/waydroid_arm64/lineage-18.1-20250628-VANILLA-waydroid_arm64-system.zip
-SYSTEM_SHA=2700a68255c234f04453da15bfdaed0b0d30343f3af968cf39a096657d88a625
+SYSTEM_URL=$SF/system/lineage/waydroid_arm64/lineage-18.1-20250628-GAPPS-waydroid_arm64-system.zip
+SYSTEM_SHA=7bd5894ffe8a0c20fe6cfdf139d2b0da9ee462ece2b92ede58d67a31725bdc83
 VENDOR_URL=$SF/vendor/waydroid_arm64/lineage-18.1-20260402-HALIUM_11-waydroid_arm64-vendor.zip
 VENDOR_SHA=5b48a2771e77ff9085862f58b5c9d852d439d5e57dd38ea33b58381c2b14ca48
 

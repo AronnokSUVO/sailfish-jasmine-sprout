@@ -9,6 +9,9 @@ Status 2026-12-29: **written, not yet tried on the phone.** Only `droid-waydroid
   Android 13 files are newer, but this 4.4 kernel has no `BPF_SYSCALL`. Android 11 has a path for kernels older than 4.9; the phone's own LineageOS 18.1 uses it.
 - Cost: the Android 11 system file is from 2025-06-28 with security patches up to 2024-02-05, and no newer one was found.
 
+- The version with Google Play (GAPPS), because Shuvo uses Chrome, Gmail, Photos and Drive (2026-12-29). Google blocks sign-in on
+  uncertified devices until the owner registers the device number at https://www.google.com/android/uncertified with their own account.
+
 ## Read on the phone, 2026-12-29
 - The three `puddlejumper` binder devices, namespaces, overlay files, `veth`, bridge, NAT and `CHECKSUM` are there: no kernel change planned.
 - 41 GB free, 3.7 GB memory with 2.5 GB available.
@@ -24,4 +27,4 @@ Status 2026-12-29: **written, not yet tried on the phone.** Only `droid-waydroid
 `devel-su sh setup.sh check`, then `install`; `remove` takes out what was added and keeps the Android apps' data.
 
 ## To test
-Start, touch, picture, sound, internet, camera, keyboard, sleep and wake, going home, native apps afterwards; memory and battery with Android open, in the background and closed.
+Chrome, Gmail, Photos, Drive and a file manager. Then: start, touch, picture, sound, internet, camera, keyboard, sleep and wake, going home, native apps afterwards; memory and battery with Android open, in the background and closed.
