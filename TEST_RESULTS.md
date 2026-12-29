@@ -140,3 +140,9 @@ Respond after that restart, not yet tried by hand: 10 sensors listed, Bluetooth 
 - Test app, first version (Sailfish's timing) against second, time until the page rests: quick flick 398 to 299 ms, long slow swipe 354 to 302, long and held 301 to 318 (no gain), sliding back 355 to 280. The test itself adds 40 to 60 ms.
 - 12 of 12 simulated drags as planned (first version). Not tested: landscape, open keyboard, taps at the very edge, pages whose content scrolls sideways.
 - Not measured: frame times and input rate. The kernel raises no clock on touch (`input_boost_freq` 0), a possible cause of remaining stutter.
+
+## Restart, swipes and sleep, 2026-12-29 06:13 to 06:27
+- Restart: 30 s to the home screen (kernel 5.4, userspace 24.6). All five own services and seven overlays active without anyone's help.
+- Lock screen swipes, 4 settings x 3 rounds: 58 to 60 frames per second with every setting. A touch boost to 1.4 GHz raised the clocks (small cores 709 to about 980 to 1160 MHz on average) without a measurable gain, so it stays off. Single late frames and apps were not measured.
+- Screen off, no cable, Wi-Fi on: 458 of 539 s asleep (85 %), before the USB fix 0 %. 9.7 mAh in 604 s, about 58 mA.
+- Cable: charges at 1.1 to 1.3 A, the Mac sees the phone, the USB controller goes back to sleep after unplugging.

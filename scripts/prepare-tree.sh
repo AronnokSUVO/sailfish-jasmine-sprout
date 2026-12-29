@@ -33,6 +33,7 @@ git -C kernel/xiaomi/sdm660 apply "$port/patches/kernel-tty-worker.patch"
 # A debug file of the DSP driver releases a lock that it never took, so reading it
 # crashes the phone.
 git -C kernel/xiaomi/sdm660 apply "$port/patches/kernel-adsprpc-debugfs-lock.patch"
+git -C kernel/xiaomi/sdm660 apply "$port/patches/kernel-wifi-empty-fragment.patch"
 
 # The media bridge closed the picture queue before the video decoder had stopped, which
 # makes Android 11 abort the player at the end of a video.
