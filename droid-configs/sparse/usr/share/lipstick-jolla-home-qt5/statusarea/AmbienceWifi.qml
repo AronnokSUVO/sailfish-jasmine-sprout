@@ -26,7 +26,7 @@ Item {
     readonly property real line: Math.max(2, Math.round(Theme.pixelRatio * 1.5))
     readonly property color fill: Theme.highlightColor
 
-    width: Theme.iconSizeExtraSmall
+    width: canvas.width
     height: Theme.iconSizeExtraSmall
     visible: shown
     opacity: wlanStatus.connected || connecting ? 1.0 : 0.6
@@ -51,9 +51,9 @@ Item {
         id: canvas
 
         anchors.centerIn: parent
-        width: parent.width
+        width: 2 * Math.round(height * 0.64)
         // As high as the battery
-        height: 2 * Math.round(Theme.iconSizeExtraSmall * 0.37)
+        height: 2 * Math.round(Theme.iconSizeExtraSmall * 0.43)
 
         function fan(c, x, y, radius) {
             var half = Math.PI * 0.255

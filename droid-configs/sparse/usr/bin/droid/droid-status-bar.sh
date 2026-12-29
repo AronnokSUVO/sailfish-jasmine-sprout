@@ -1,6 +1,6 @@
 #!/bin/sh
 # Shows battery, Wi-Fi and Bluetooth in one style and in the colours of the ambience,
-# the battery on the right of the status bar,
+# the battery on the right of the status bar, the clock's digits as high as the icons,
 # and the mobile network only while a SIM card is in the phone.
 #
 # A changed copy lies over Jolla's StatusArea.qml, so the file itself stays untouched.
@@ -30,8 +30,9 @@ network='                visible: Desktop.simManager.enabledModems.length > 0 ||
 modem='                                visible: Desktop.showDualSim || Desktop.simManager.activeModem === modemPath'
 bluetooth='            BluetoothStatusIndicator {'
 connection='            ConnectionStatusIndicator {'
+clock='                font { pixelSize: Theme.fontSizeMedium; family: Theme.fontFamilyHeading }'
 
-for line in "$battery" "$bluetooth" "$connection" "$network" "$modem"; do
+for line in "$battery" "$bluetooth" "$connection" "$network" "$modem" "$clock"; do
     [ "$(grep -cxF "$line" "$file")" = 1 ] || stop "$line"
 done
 block=$(sed -n "/^$battery\$/,/^            }\$/p" "$file")
@@ -45,7 +46,11 @@ block=$(sed -n "/^$battery\$/,/^            }\$/p" "$file")
 # simCount counts the SIM cards that are in the phone. It is named first in the second
 # line so that the line is worked out again when a card is put in or taken out.
 awk -v battery="$battery" -v network="$network" -v modem="$modem" \
-    -v bluetooth="$bluetooth" -v connection="$connection" '
+    -v bluetooth="$bluetooth" -v connection="$connection" -v clock="$clock" '
+    $0 == clock {
+        print "                font { pixelSize: Math.round(Theme.fontSizeMedium * 0.92); family: Theme.fontFamilyHeading }"
+        next
+    }
     $0 == battery { skip = 1 }
     skip { if ($0 == "            }") skip = 0; next }
     $0 == bluetooth {

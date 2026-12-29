@@ -28,8 +28,8 @@ Item {
         id: body
         x: cap.width + Math.round(battery.line / 2)
         anchors.verticalCenter: parent.verticalCenter
-        height: 2 * Math.round(Theme.iconSizeExtraSmall * 0.37)
-        width: 2 * Math.round(height * 0.8)
+        height: 2 * Math.round(Theme.iconSizeExtraSmall * 0.43)
+        width: 2 * Math.round(height * 0.69)
         radius: height * 0.32
         color: "transparent"
         border { width: battery.line; color: battery.low ? Theme.errorColor : battery.color }
