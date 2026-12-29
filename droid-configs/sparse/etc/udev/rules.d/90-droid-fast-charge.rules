@@ -1,0 +1,2 @@
+# Android's fast charging service runs only while a cable is plugged in
+ACTION=="change", SUBSYSTEM=="power_supply", KERNEL=="usb", RUN+="/usr/bin/droid/droid-fast-charge.sh"

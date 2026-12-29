@@ -1,0 +1,10 @@
+[Unit]
+Description=Stop Android's fast charging service when no cable is plugged in
+After=init-done.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/droid/droid-fast-charge.sh
+
+[Install]
+WantedBy=multi-user.target
