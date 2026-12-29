@@ -1,0 +1,11 @@
+[Unit]
+Description=Let the USB controller sleep when no cable is plugged in
+After=usb-moded.service init-done.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/droid/droid-usb-sleep.sh
+
+[Install]
+WantedBy=multi-user.target
