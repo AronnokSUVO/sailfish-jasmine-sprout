@@ -1,0 +1,11 @@
+[Unit]
+Description=The phone's vibration service, while Android apps run
+# Sailfish drives the motor itself and leaves this service off, but Android waits for it at start-up.
+
+[Service]
+ExecStart=/vendor/bin/hw/android.hardware.vibrator@1.0-service
+# "system" in Android, as in the phone's own service file
+User=1000
+Group=1000
+Restart=on-failure
+RestartSec=2

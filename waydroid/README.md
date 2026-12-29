@@ -1,6 +1,8 @@
 # Android apps (Waydroid)
 
-Status 2026-12-29: **written, not yet tried on the phone.** Only `droid-waydroid-fixup` has been tested, against Waydroid's current source.
+Status 2026-12-29: **installed on the phone; Android does not finish starting yet.** Only 11 new packages, no Sailfish package changed.
+First start: Android's `system_server` waits forever for the phone's vibration service, which the port switches off.
+`droid-waydroid-vibrator.service` runs it while Android is open (written, not yet tried). The Adreno graphics driver loads.
 
 ## Choice
 - Jolla's own Android App Support is not offered for community ports.
@@ -19,8 +21,8 @@ Status 2026-12-29: **written, not yet tried on the phone.** Only `droid-waydroid
 
 ## Known traps
 - Waydroid shares `/sys/kernel/debug` with Android. Reading `adsprpc` files there crashes this kernel (KNOWN_ISSUES 28), so `droid-waydroid-fixup` leaves it out before every start.
-- Waydroid unmounts `/sys/fs/cgroup/schedtune` if groups can't be nested, which would undo speed settings that use it. Check after the first start.
-- It makes `/dev/ion` and `/dev/video*` open to all programs on the phone.
+- Waydroid unmounts `/sys/fs/cgroup/schedtune` (seen), leaves network forwarding on (seen), and opens `/dev/ion`, `/dev/fb0` and `/dev/video*`
+  to all programs (seen). `droid-waydroid-session` puts all three back when Android stops.
 - Don't set `Qt.BypassWindowManagerHint` on its window: that turns off the home gesture at the left edge.
 
 ## Use

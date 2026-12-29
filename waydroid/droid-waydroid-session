@@ -1,0 +1,33 @@
+#!/bin/sh
+# Called by waydroid-net.sh as Android starts ("start") and after it has stopped ("stop").
+# Starts what Android needs from the phone, and afterwards undoes what Waydroid leaves changed.
+SAVED=/run/droid-waydroid-session
+STUNE=/sys/fs/cgroup/schedtune
+FORWARD=/proc/sys/net/ipv4/ip_forward
+
+case "${1:-}" in
+start)
+    # If a session ended without "stop", the first record is still the right one.
+    if [ ! -d "$SAVED" ]; then
+        mkdir "$SAVED" || exit 1
+        cat "$FORWARD" > "$SAVED/forward"
+        awk -v m="$STUNE" '$2 == m {print $4}' /proc/mounts > "$SAVED/schedtune"
+        for n in /dev/ion /dev/ashmem /dev/fb* /dev/graphics/* /dev/video* /dev/sw_sync; do
+            [ -c "$n" ] && stat -c '%a %n' "$n"
+        done > "$SAVED/modes"
+    fi
+    systemctl start droid-waydroid-vibrator.service
+    ;;
+stop)
+    systemctl stop droid-waydroid-vibrator.service
+    [ -d "$SAVED" ] || exit 0
+    cat "$SAVED/forward" > "$FORWARD"
+    while read -r mode node; do chmod "$mode" "$node"; done < "$SAVED/modes"
+    options=$(cat "$SAVED/schedtune")
+    if [ -n "$options" ] && ! grep -q " $STUNE " /proc/mounts; then
+        mkdir -p "$STUNE" && mount -t cgroup -o "$options" cgroup "$STUNE"
+    fi
+    rm -rf "$SAVED"
+    ;;
+esac
+exit 0

@@ -9,6 +9,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 IMAGES=/etc/waydroid-extra/images     # Waydroid prefers this folder and then never downloads other versions
 STATE=/var/lib/droid-waydroid
 FIXUP=/usr/libexec/droid-waydroid-fixup
+SESSION=/usr/libexec/droid-waydroid-session
+VIBRATOR=/etc/systemd/system/droid-waydroid-vibrator.service
 DROPIN=/etc/systemd/system/waydroid-container.service.d/10-jasmine_sprout.conf
 PACKAGES="waydroid waydroid-runner waydroid-gbinder-config-hybris"
 REPO=sailfishos-chum
@@ -71,6 +73,8 @@ install_all() {
     ssu dr "$REPO"
     rpm -qa | sort > "$STATE/packages.after"
     install -D -m755 "$HERE/droid-waydroid-fixup" "$FIXUP"
+    install -D -m755 "$HERE/droid-waydroid-session" "$SESSION"
+    install -D -m644 "$HERE/droid-waydroid-vibrator.service" "$VIBRATOR"
     mkdir -p "${DROPIN%/*}"
     printf '[Service]\nExecStartPre=%s\n' "$FIXUP" > "$DROPIN"
     systemctl daemon-reload
@@ -96,7 +100,7 @@ remove_all() {
     # shellcheck disable=SC2086
     [ -z "$added" ] || rpm -e $added
     [ ! -f "$STATE/repo.added" ] || ssu rr "$REPO"
-    rm -f "$DROPIN" "$FIXUP" "$IMAGES/system.img" "$IMAGES/vendor.img"
+    rm -f "$DROPIN" "$FIXUP" "$SESSION" "$VIBRATOR" "$IMAGES/system.img" "$IMAGES/vendor.img"
     rmdir "${DROPIN%/*}" "$IMAGES" "${IMAGES%/*}" 2>/dev/null || true
     systemctl daemon-reload
     rm -rf "$STATE"
