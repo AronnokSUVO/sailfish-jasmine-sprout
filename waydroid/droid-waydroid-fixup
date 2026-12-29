@@ -35,4 +35,7 @@ done
 # Both are built into this kernel, so loading them as modules fails at every start of the phone.
 MODULES=/etc/modules-load.d/waydroid.conf
 [ ! -f "$MODULES" ] || sed -i 's/^\(veth\|xt_CHECKSUM\)$/# built in: \1/' "$MODULES"
+# The icon starts Android as a service, see droid-android-open.
+ICON=/usr/share/applications/waydroid.desktop
+[ ! -f "$ICON" ] || sed -i 's|^Exec=waydroid show-full-ui$|Exec=/usr/libexec/droid-android-open|' "$ICON"
 exit 0

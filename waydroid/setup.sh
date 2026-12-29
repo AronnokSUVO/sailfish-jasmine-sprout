@@ -11,9 +11,10 @@ STATE=/var/lib/droid-waydroid
 FIXUP=/usr/libexec/droid-waydroid-fixup
 SESSION=/usr/libexec/droid-waydroid-session
 NETWORK=/usr/libexec/droid-waydroid-network
+OPEN=/usr/libexec/droid-android-open
 VIBRATOR=/etc/systemd/system/droid-waydroid-vibrator.service
 DROPIN=/etc/systemd/system/waydroid-container.service.d/10-jasmine_sprout.conf
-PACKAGES="waydroid waydroid-gbinder-config-hybris"
+PACKAGES="waydroid waydroid-settings waydroid-gbinder-config-hybris"
 REPO=sailfishos-chum
 SF=https://downloads.sourceforge.net/project/waydroid/images
 # With Google Play: Shuvo uses Chrome, Gmail, Photos and Drive.
@@ -86,6 +87,10 @@ install_all() {
     install -D -m755 "$HERE/droid-waydroid-fixup" "$FIXUP"
     install -D -m755 "$HERE/droid-waydroid-session" "$SESSION"
     install -D -m755 "$HERE/droid-waydroid-network" "$NETWORK"
+    install -D -m755 "$HERE/droid-android-open" "$OPEN"
+    for size in 86 108 128 172 256; do
+        install -D -m644 "$HERE/icons/waydroid-$size.png" "/usr/share/icons/hicolor/${size}x$size/apps/waydroid.png"
+    done
     install -D -m644 "$HERE/droid-waydroid-vibrator.service" "$VIBRATOR"
     mkdir -p "${DROPIN%/*}"
     printf '[Service]\nExecStartPre=%s\n' "$FIXUP" > "$DROPIN"
@@ -127,7 +132,8 @@ remove_all() {
     # shellcheck disable=SC2086
     [ -z "$added" ] || rpm -e $added
     [ ! -f "$STATE/repo.added" ] || ssu rr "$REPO"
-    rm -f "$DROPIN" "$FIXUP" "$SESSION" "$NETWORK" "$VIBRATOR" "$IMAGES/system.img" "$IMAGES/vendor.img"
+    rm -f "$DROPIN" "$FIXUP" "$SESSION" "$NETWORK" "$OPEN" "$VIBRATOR" "$IMAGES/system.img" "$IMAGES/vendor.img"
+    for size in 86 108 128 172 256; do rm -f "/usr/share/icons/hicolor/${size}x$size/apps/waydroid.png"; done
     rmdir "${DROPIN%/*}" "$IMAGES" "${IMAGES%/*}" 2>/dev/null || true
     systemctl daemon-reload
     rm -rf "$STATE"

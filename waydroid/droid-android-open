@@ -1,0 +1,14 @@
+#!/bin/sh
+# What the Waydroid icon runs, as the phone's user. Starts Android as a service, so that its switch in
+# Settings and in the top menu shows the right state and can stop it, then opens its window.
+running() { waydroid status 2>/dev/null | grep -q "^Session:[[:space:]]*RUNNING"; }
+if ! running; then
+    systemctl --user start waydroid-session.service || exit 1
+    n=0
+    until running; do
+        n=$((n + 1))
+        [ "$n" -lt 60 ] || { echo "Android did not start within a minute"; exit 1; }
+        sleep 1
+    done
+fi
+exec waydroid show-full-ui
