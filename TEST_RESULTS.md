@@ -130,3 +130,7 @@ Wi-Fi settings, one restart each, 3000 UDP packets and two downloads on the phon
 | The same with `gVhtChannelWidth=0` | 1.6 to 3.0 Mbit/s | 210 to 377 kB/s |
 | 802.11n, 40 MHz | 2896 of 3000 in under 2 s | 2.6 and 2.0 MB/s |
 | LineageOS's own file, 80 MHz | 2448 of 3000 in under 1 s, sent at 60 Mbit/s | 5.5 and 6.0 MB/s |
+
+With LineageOS's own Wi-Fi file (80 MHz), kept: 14 of 14 joins held (6 forced from 2.4 to 5 GHz, 8 normal), 109 MB in 27 s without a disconnect, answer after 1 s following 10 minutes with the screen off (50 suspends). After a restart Wi-Fi was back in 38 s.
+
+Respond after that restart, not yet tried by hand: 10 sensors listed, Bluetooth controller, fingerprint service, GNSS service, both SIM slots (no card seen), the clock service's capability.
