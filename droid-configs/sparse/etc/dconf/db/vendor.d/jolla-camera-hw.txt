@@ -1,4 +1,5 @@
 [apps/jolla-camera]
+maxVideoResolution='1920x1080'
 videoBitRate=20000000
 backCameraLabels=["1", "2"]
 

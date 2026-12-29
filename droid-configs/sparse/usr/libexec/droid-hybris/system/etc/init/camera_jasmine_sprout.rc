@@ -1,0 +1,5 @@
+# The camera's motion blur reduction (Vidhance) sometimes divides by zero when a recording
+# starts, because the motion sensor has no data yet. That ends the whole camera service.
+# 0 leaves the feature out; the camera reads this each time it opens.
+on init
+    setprop persist.vendor.vidhance.dmbr.mode 0
