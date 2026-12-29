@@ -30,7 +30,7 @@ check() {
     for n in puddlejumper vndpuddlejumper hwpuddlejumper hwbinder ashmem ion; do
         [ -e "/dev/$n" ] || die "/dev/$n is missing"
     done
-    command -v ethtool >/dev/null && command -v nsenter >/dev/null || die "ethtool or nsenter is missing"
+    command -v python3 >/dev/null && command -v nsenter >/dev/null || die "python3 or nsenter is missing"
     [ "$(getprop ro.vndk.version)" = 30 ] || die "the Android base is not Android 11"
     free=$(df -Pk /etc | awk 'NR==2 {print $4}')
     [ "$free" -gt 6000000 ] || die "less than 6 GB free"
