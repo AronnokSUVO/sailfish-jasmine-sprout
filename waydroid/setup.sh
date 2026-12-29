@@ -71,6 +71,15 @@ install_all() {
     zypper -n --gpg-auto-import-keys refresh "$REPO"
     # shellcheck disable=SC2086
     zypper -n install $PACKAGES
+    # These packages switch on their own services. Waydroid starts what it needs itself, and a running
+    # dnsmasq holds the port that Android's network needs.
+    for p in dnsmasq lxc; do
+        grep -q "^$p-[0-9]" "$STATE/packages.before" && continue
+        case $p in
+            dnsmasq) systemctl disable --now dnsmasq ;;
+            lxc) systemctl disable --now lxc lxc-net lxc-monitord ;;
+        esac
+    done
     # The community repository also has newer copies of system packages: leave it off for updates.
     ssu dr "$REPO"
     rpm -qa | sort > "$STATE/packages.after"
