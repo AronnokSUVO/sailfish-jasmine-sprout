@@ -112,3 +112,21 @@ Shuvo, by ear: "fer fer" with the tuning off, gone with it on. The two single cl
 | Processor deep idle | `sleep_disabled` is N after `qcom-post-boot`; deepest state used about 95% of 30 minutes |
 | Rehearsal image against the first image | 35,708 entries, no difference in kind, mode, owner or link over the 35,688 common ones |
 | New start image against the working one | Same header, command line, kernel options and start files; other compiler, so it still needs its own start test |
+
+## Clean build 6fe7b43 on the phone, 2026-12-29
+| Test | Result |
+| --- | --- |
+| Start image from memory, then the install with TWRP | Started in 29 s without a crash. Install took 34 s; 35,709 of 35,709 entries equal to the image, `boot_a` equal |
+| First start and first setup | Works from the phone's own storage |
+| On a fresh system | Speaker tuning copied, microphone script and mount active, Vidhance property 0, port 2323 closed, deep sleep with the screen off |
+| Failed units | Only `dev-binderfs.mount` (known) |
+| Crashes | At a shutdown: `sensorfwd` signal 11 and PulseAudio signal 6. None while running so far |
+
+Wi-Fi settings, one restart each, 3000 UDP packets and two downloads on the phone (one run each):
+
+| Setting | UDP | Download |
+| --- | --- | --- |
+| 20 MHz with 11ac (`gChannelBondingMode5GHz=0`) | 3.0 to 3.4 Mbit/s | not measured apart |
+| The same with `gVhtChannelWidth=0` | 1.6 to 3.0 Mbit/s | 210 to 377 kB/s |
+| 802.11n, 40 MHz | 2896 of 3000 in under 2 s | 2.6 and 2.0 MB/s |
+| LineageOS's own file, 80 MHz | 2448 of 3000 in under 1 s, sent at 60 Mbit/s | 5.5 and 6.0 MB/s |
