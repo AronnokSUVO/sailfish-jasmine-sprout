@@ -75,3 +75,4 @@
 ## 16. Switches and sliders without the glow, 2026-12-29
 - Shuvo's wish: something modern and mature that suits the other icons. From three drawings Shuvo chose the round button with a thin tick, like the round buttons of the top menu; pill and small slider were turned down. Sliders take the solid line and knob of the top menu.
 - Way: `AmbienceSwitch`, `AmbienceSliderLine` and `AmbienceSliderKnob` have the size and properties of a GlassItem, so `droid-controls.sh` changes only the type names in copies of TextSwitch, Switch and Slider. Logic, sizes and all apps' code stay the same.
+- Loading bars get the same line (`AmbienceProgressLine`). While the length is unknown a short piece glides to and fro, moved by the drawing thread instead of a timer every 16 ms. Drawn and checked on the computer on 2026-12-29 (dark and light); not tried on the phone yet.
