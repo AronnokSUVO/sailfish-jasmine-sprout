@@ -1,0 +1,4 @@
+9a10c86326dabe12d69156bb7b242b30f7e099c1d3f083b1c51ebf3acc4928fd  ./bin/minimediaservice
+9de204ac411a28641152eae8e424e4a6703f564483befa04058be2903b462603  ./boot/hybris-boot.img
+9f7b12b9e1b7544a3c80cfcd6eaabd3fd6e64fab38cee2ff794dbcc7d587120d  ./lib/libdroidmedia.so
+b026cc2732c1a445089139017cced767b5431d873ee4d780a354d0d9321579e4  ./lib64/libdroidmedia.so
