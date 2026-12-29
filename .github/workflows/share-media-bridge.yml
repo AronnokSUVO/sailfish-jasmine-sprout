@@ -1,0 +1,28 @@
+# Puts the newest camera and video bridge on the branch test-media-bridge, so that the Mac
+# can fetch it with git for a quick test on the phone. Downloads need a GitHub sign-in.
+name: Share the media bridge
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  share:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=media-bridge&per_page=1" --jq '.artifacts[0].workflow_run.id // empty')
+          [ -n "$id" ] || { echo "No media bridge yet." >&2; exit 1; }
+          git checkout -q --orphan test-media-bridge
+          git rm -rfq .
+          gh run download "$id" -n media-bridge -D files
+          (cd files && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum | tee SHA256SUMS && file $(find . -type f))
+          git config user.name Shuvo
+          git config user.email AronnokShuvo@users.noreply.github.com
+          git add files
+          git commit -q -m "Media bridge from run $id, for a test on the phone [skip ci]"
+          git push -q --force origin test-media-bridge
