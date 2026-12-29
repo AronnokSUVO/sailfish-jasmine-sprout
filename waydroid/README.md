@@ -1,6 +1,9 @@
 # Android apps (Waydroid)
 
-Status 2026-12-29: **Android starts fully (about 22 s), but 7 s later the phone crashed and restarted.** Blocked on the phone until the fix below is tried.
+Status 2026-12-29, 07:45 Paris: **Android runs.** Start 24 s, then over 7 minutes without a crash, with 20 MB down (7.4 MB/s) and 20 MB up (4.6 MB/s).
+2065 MB memory available with Android open, 2697 MB before. SurfaceFlinger names the Adreno 512.
+Not tested: picture and touch by eye, sound, Google sign-in, battery, clean-up after a full session. Before the fix below, the phone crashed 7 s after the start.
+Open: Android logs `AddTidToCgroup failed: No space left on device`, probably because its cpuset groups have no cores.
 Only 11 new packages, no Sailfish package changed. `droid-waydroid-vibrator.service` works; the Adreno driver loads.
 
 ## The crash
@@ -8,7 +11,7 @@ Only 11 new packages, no Sailfish package changed. `droid-waydroid-vibrator.serv
 - Cause, from the source: the driver maps the data behind the packet's headers without checking its length. In forwarded packets that part can be
   empty, with all data in page fragments. If the memory also needs a bounce buffer, a length of 0 stops the kernel.
 - Now: `droid-waydroid-network` makes Android split its own packets (`tso`/`gso` off on its card). Switching it off on `wlan0` probably can't work:
-  the driver doesn't list it as changeable. Not yet tried on the phone.
+  the driver doesn't list it as changeable (confirmed on the phone). Works in the test above.
 - Lasting: `patches/kernel-wifi-empty-fragment.patch`. It applies to the kernel source; not compiled or tried. Tethering could hit the same bug.
 
 ## Choice
