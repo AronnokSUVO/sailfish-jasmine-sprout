@@ -1,0 +1,16 @@
+{
+    "translation_catalog": "settings-system",
+    "entries": [
+        {
+            "path": "system_settings/system/waydroid/enable_switch",
+            "title": "Android",
+            "type": "custom",
+            "icon": "image://theme/icon-m-file-apk",
+            "params": {
+                "source": "/usr/share/jolla-settings/pages/droid-android/EnableSwitch.qml",
+                "type": "grid",
+                "settings_path": "system_settings/system/waydroid"
+            }
+        }
+    ]
+}

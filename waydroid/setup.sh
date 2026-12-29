@@ -12,6 +12,9 @@ FIXUP=/usr/libexec/droid-waydroid-fixup
 SESSION=/usr/libexec/droid-waydroid-session
 NETWORK=/usr/libexec/droid-waydroid-network
 OPEN=/usr/libexec/droid-android-open
+TOPMENU=/usr/libexec/droid-android-topmenu
+SWITCH=/usr/share/jolla-settings/pages/droid-android/EnableSwitch.qml
+ENTRY=/usr/share/jolla-settings/entries/droid-android.json
 VIBRATOR=/etc/systemd/system/droid-waydroid-vibrator.service
 DROPIN=/etc/systemd/system/waydroid-container.service.d/10-jasmine_sprout.conf
 PACKAGES="waydroid waydroid-settings waydroid-gbinder-config-hybris"
@@ -26,6 +29,10 @@ VENDOR_SHA=5b48a2771e77ff9085862f58b5c9d852d439d5e57dd38ea33b58381c2b14ca48
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || die "run as root (devel-su)"
+
+topmenu() {  # topmenu add|remove, as the phone's user
+    su defaultuser -c "XDG_RUNTIME_DIR=/run/user/100000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/100000/dbus/user_bus_socket $TOPMENU $1"
+}
 
 check() {
     for n in puddlejumper vndpuddlejumper hwpuddlejumper hwbinder ashmem ion; do
@@ -88,6 +95,10 @@ install_all() {
     install -D -m755 "$HERE/droid-waydroid-session" "$SESSION"
     install -D -m755 "$HERE/droid-waydroid-network" "$NETWORK"
     install -D -m755 "$HERE/droid-android-open" "$OPEN"
+    install -D -m755 "$HERE/droid-android-topmenu" "$TOPMENU"
+    install -D -m644 "$HERE/topmenu/EnableSwitch.qml" "$SWITCH"
+    install -D -m644 "$HERE/topmenu/droid-android.json" "$ENTRY"
+    topmenu add || echo "Android's button was not added to the top menu"
     for size in 86 108 128 172 256; do
         install -D -m644 "$HERE/icons/waydroid-$size.png" "/usr/share/icons/hicolor/${size}x$size/apps/waydroid.png"
     done
@@ -124,6 +135,7 @@ P
 remove_all() {
     systemctl disable --now waydroid-container 2>/dev/null || true
     [ -f "$STATE/packages.before" ] || die "no record of an installation"
+    [ ! -x "$TOPMENU" ] || topmenu remove || echo "Android's button is still in the top menu"
     # Remove only packages that this installation added, never ones that were only updated.
     rpm -qa --qf '%{NAME}\n' | sort -u > "$STATE/names.now"
     sed 's/-[^-]*-[^-]*$//' "$STATE/packages.before" | sort -u > "$STATE/names.before"
@@ -132,9 +144,9 @@ remove_all() {
     # shellcheck disable=SC2086
     [ -z "$added" ] || rpm -e $added
     [ ! -f "$STATE/repo.added" ] || ssu rr "$REPO"
-    rm -f "$DROPIN" "$FIXUP" "$SESSION" "$NETWORK" "$OPEN" "$VIBRATOR" "$IMAGES/system.img" "$IMAGES/vendor.img"
+    rm -f "$DROPIN" "$FIXUP" "$SESSION" "$NETWORK" "$OPEN" "$TOPMENU" "$SWITCH" "$ENTRY" "$VIBRATOR" "$IMAGES/system.img" "$IMAGES/vendor.img"
     for size in 86 108 128 172 256; do rm -f "/usr/share/icons/hicolor/${size}x$size/apps/waydroid.png"; done
-    rmdir "${DROPIN%/*}" "$IMAGES" "${IMAGES%/*}" 2>/dev/null || true
+    rmdir "${SWITCH%/*}" "${DROPIN%/*}" "$IMAGES" "${IMAGES%/*}" 2>/dev/null || true
     systemctl daemon-reload
     rm -rf "$STATE"
     echo "Removed. Android apps' data is still in /home/defaultuser/.local/share/waydroid"

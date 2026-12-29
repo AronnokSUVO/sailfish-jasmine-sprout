@@ -1,12 +1,19 @@
 # Android apps (Waydroid)
 
-Status 2026-12-29, 07:45 Paris: **Android runs.** Start 24 s, then over 7 minutes without a crash, with 20 MB down (7.4 MB/s) and 20 MB up (4.6 MB/s).
-2065 MB memory available with Android open, 2697 MB before. SurfaceFlinger names the Adreno 512.
-Not tested: sound, Google sign-in, battery, clean-up after a full session. Before the fix below, the phone crashed 7 s after the start.
-Touch works since 08:25 (Shuvo): `persist.waydroid.no_background_subsurface=true`. Without it, lipstick sends touch to neither of the window's two surfaces.
-On the phone it was set by hand; the installer now sets it through `waydroid.cfg` (that way, and the processor groups below, not tried yet).
-Android's processor groups had no cores (`AddTidToCgroup failed: No space left on device`): `droid-waydroid-session` now makes them first, with cores.
-Only 11 new packages, no Sailfish package changed. `droid-waydroid-vibrator.service` works; the Adreno driver loads.
+Status 2026-12-29, 09:20 Paris: **Android runs** and closes cleanly.
+- Confirmed by Shuvo: picture, touch, sound, Chrome, Gmail, Google registration. The app drawer opens with a swipe up from mid-screen.
+- Measured: start 18 to 24 s, stop 3 to 4 s, 7.4 MB/s down and 4.6 MB/s up. Chrome opens in 2.2 to 3.8 s. After closing, about 2.6 GB memory is available, as before.
+- Asleep 78 % of 10.5 minutes with Android open and the screen off (85 % without Android). Battery drain was too small to measure.
+- Not tested: Android's camera, a tap on the top-menu button and on the icon, `setup.sh install` as a whole in its present form.
+- Touch needs `persist.waydroid.no_background_subsurface=true`: otherwise lipstick sends touch to neither of the window's two surfaces.
+- Android's processor groups had no cores (`AddTidToCgroup failed: No space left on device`): `droid-waydroid-session` makes them first, with cores.
+
+## On, off and the icon
+- The top menu's Android button starts and stops the user service `waydroid-session.service`. It follows systemd's signals and never polls.
+  `droid-android-topmenu` adds it to the end of the user's own list (dconf `topmenu_shortcuts`; `topmenu_shortcuts_user` marks the list as changed).
+- The Waydroid icon starts the same service if needed, then opens the window (`droid-android-open`).
+- Closing Android's window doesn't stop Android; the button does. Android doesn't start with the phone.
+- `waydroid-runner` is left out: Android hung for 80 s when it was started that way.
 
 ## The crash
 `BUG_ON(!nslots)` in `lib/swiotlb.c:466`, reached from `__qdf_nbuf_get_tso_info` in the Wi-Fi driver while forwarding a packet.
@@ -14,7 +21,7 @@ Only 11 new packages, no Sailfish package changed. `droid-waydroid-vibrator.serv
   empty, with all data in page fragments. If the memory also needs a bounce buffer, a length of 0 stops the kernel.
 - Now: `droid-waydroid-network` makes Android split its own packets (`tso`/`gso` off on its card). Switching it off on `wlan0` probably can't work:
   the driver doesn't list it as changeable (confirmed on the phone). Works in the test above.
-- Lasting: `patches/kernel-wifi-empty-fragment.patch`. It applies to the kernel source; not compiled or tried. Tethering could hit the same bug.
+- Lasting: `patches/kernel-wifi-empty-fragment.patch`. It applies to the kernel source; the driver compiles with it, not run yet. Tethering could hit the same bug.
 
 ## Choice
 - Jolla's own Android App Support is not offered for community ports.

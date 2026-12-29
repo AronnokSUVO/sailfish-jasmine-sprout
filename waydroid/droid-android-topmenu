@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+# Adds or removes the Android button in Sailfish's top menu. Run as the phone's user, in their session.
+# Changes only its own entry: the list also holds the user's own buttons.
+import ast
+import subprocess
+import sys
+
+BASE = "/desktop/lipstick-jolla-home/topmenu_shortcuts"
+ENTRY = "system_settings/system/waydroid/enable_switch"
+
+
+def dconf(*args):
+    return subprocess.run(["dconf", *args], check=True, stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
+
+
+def main(action):
+    text = dconf("read", BASE)
+    if not text:
+        # Writing a list now would hide Sailfish's default buttons.
+        sys.exit("The top menu has no stored list yet: add the Android button in Settings > Top menu")
+    old = ast.literal_eval(text[3:].strip() if text.startswith("@as") else text)
+    new = [e for e in old if e != ENTRY]
+    if action == "add":
+        new = old if ENTRY in old else old + [ENTRY]
+    if new != old:
+        dconf("write", BASE, "[" + ", ".join("'%s'" % e for e in new) + "]" if new else "@as []")
+        dconf("write", BASE + "_user", "true")
+
+
+if len(sys.argv) != 2 or sys.argv[1] not in ("add", "remove"):
+    sys.exit("use: droid-android-topmenu add | remove")
+main(sys.argv[1])
