@@ -1,0 +1,35 @@
+# Hands the newest checked image to the Mac, which has no GitHub sign-in: encrypted for
+# one public key, as a temporary pre-release. Delete the release after the download.
+name: Share the image
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: RSA public key of the receiver (PEM, base64 in one line)
+        required: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  share:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEY: ${{ inputs.key }}
+    steps:
+      - run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=sailfish-image&per_page=1" --jq '.artifacts[0].workflow_run.id // empty')
+          [ -n "$id" ] || { echo "No finished image yet." >&2; exit 1; }
+          gh run download "$id" -R "$GITHUB_REPOSITORY" -n sailfish-image -D image
+          (cd image && sha256sum -c SHA256SUMS)
+          printf %s "$KEY" | base64 -d > key.pem
+          openssl pkey -pubin -in key.pem -noout
+          openssl rand -hex 32 > secret
+          openssl enc -aes-256-ctr -pbkdf2 -iter 100000 -md sha256 -salt -pass file:secret -in image/*.zip -out image.zip.enc
+          openssl pkeyutl -encrypt -pubin -inkey key.pem -pkeyopt rsa_padding_mode:oaep -in secret -out secret.enc
+          rm secret
+          cp image/SHA256SUMS .
+          gh release delete temporary-image -R "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create temporary-image -R "$GITHUB_REPOSITORY" --prerelease --title "Temporary, encrypted" \
+            --notes "For the owner's own phone. Image from run $id. Will be deleted." image.zip.enc secret.enc SHA256SUMS
