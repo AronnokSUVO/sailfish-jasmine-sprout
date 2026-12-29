@@ -13,7 +13,7 @@ on:
       - '.github/workflows/check-image.yml'
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
@@ -35,3 +35,22 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq lbzip2 >/dev/null
       - name: Check the image
         run: sudo /usr/bin/python3 scripts/check-image.py /tmp/image/*.zip /tmp/rootfs
+      # File names, owners, modes and the packages' own list of file capabilities, without
+      # contents. The Mac compares them with the phone after an install.
+      - name: Share the file list
+        run: |
+          mkdir /tmp/list
+          (cd /tmp/image && cp SHA256SUMS /tmp/list/)
+          tar=$(unzip -Z1 /tmp/image/*.zip | grep '\.tar$')
+          unzip -p /tmp/image/*.zip "$tar" | tar --numeric-owner --full-time -tvf - | gzip -9n > /tmp/list/files.txt.gz
+          sudo apt-get install -y -qq rpm > /dev/null
+          sudo rpm --root /tmp/rootfs -qa --qf '[%{FILENAMES} %{FILECAPS}\n]' 2>/tmp/list/rpm-messages.txt | awk 'NF > 1' | sort > /tmp/list/capabilities.txt || true
+          wc -l /tmp/list/*.txt; zcat /tmp/list/files.txt.gz | wc -l
+          git checkout -q --orphan test-image-list
+          git rm -rfq .
+          cp /tmp/list/* .
+          git config user.name Shuvo
+          git config user.email AronnokShuvo@users.noreply.github.com
+          git add SHA256SUMS files.txt.gz capabilities.txt rpm-messages.txt
+          git commit -q -m "File list of the newest image [skip ci]"
+          git push -q --force origin test-image-list
