@@ -3,6 +3,7 @@
 # Starts what Android needs from the phone, and afterwards undoes what Waydroid leaves changed.
 SAVED=/run/droid-waydroid-session
 STUNE=/sys/fs/cgroup/schedtune
+CPUSET=/sys/fs/cgroup/cpuset
 FORWARD=/proc/sys/net/ipv4/ip_forward
 
 case "${1:-}" in
@@ -17,6 +18,12 @@ start)
             [ -e "$n" ] && [ ! -L "$n" ] && stat -c '%a %n' "$n"
         done > "$SAVED/modes"
     fi
+    # Android's groups for sorting apps by importance start without processor cores here, because Android
+    # writes to "cpus" and this kernel's file is "cpuset.cpus". Make them first, with cores.
+    for group in top-app:0-7 foreground:0-7 system-background:0-3 background:0-3 restricted:0-3; do
+        dir=$CPUSET/${group%%:*}
+        mkdir -p "$dir" && echo 0 > "$dir/cpuset.mems" && echo "${group#*:}" > "$dir/cpuset.cpus"
+    done
     systemctl start droid-waydroid-vibrator.service
     ;;
 stop)

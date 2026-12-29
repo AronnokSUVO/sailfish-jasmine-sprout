@@ -92,6 +92,21 @@ install_all() {
     systemctl daemon-reload
     "$FIXUP"
     waydroid init -f
+    # Sailfish sends touch only to a window's main surface, so Android must draw there and not on a second one.
+    python3 - <<'P'
+import configparser
+path = "/var/lib/waydroid/waydroid.cfg"
+cfg = configparser.ConfigParser(interpolation=None)
+cfg.optionxform = str
+cfg.read(path)
+if not cfg.has_section("properties"):
+    cfg.add_section("properties")
+cfg["properties"]["persist.waydroid.no_background_subsurface"] = "true"
+with open(path, "w") as f:
+    cfg.write(f)
+P
+    waydroid upgrade --offline
+    grep -qx 'persist.waydroid.no_background_subsurface=true' /var/lib/waydroid/waydroid_base.prop || die "the touch setting is missing"
     "$FIXUP"
     grep -q '^vendor_type = HALIUM_11$' /var/lib/waydroid/waydroid.cfg || die "Waydroid did not choose the Android 11 drivers"
     grep -q '^lxc.mount.entry = /sys/kernel/debug ' /var/lib/waydroid/lxc/waydroid/config_nodes && die "debugfs is still shared"

@@ -2,8 +2,10 @@
 
 Status 2026-12-29, 07:45 Paris: **Android runs.** Start 24 s, then over 7 minutes without a crash, with 20 MB down (7.4 MB/s) and 20 MB up (4.6 MB/s).
 2065 MB memory available with Android open, 2697 MB before. SurfaceFlinger names the Adreno 512.
-Not tested: picture and touch by eye, sound, Google sign-in, battery, clean-up after a full session. Before the fix below, the phone crashed 7 s after the start.
-Open: Android logs `AddTidToCgroup failed: No space left on device`, probably because its cpuset groups have no cores.
+Not tested: sound, Google sign-in, battery, clean-up after a full session. Before the fix below, the phone crashed 7 s after the start.
+Touch works since 08:25 (Shuvo): `persist.waydroid.no_background_subsurface=true`. Without it, lipstick sends touch to neither of the window's two surfaces.
+On the phone it was set by hand; the installer now sets it through `waydroid.cfg` (that way, and the processor groups below, not tried yet).
+Android's processor groups had no cores (`AddTidToCgroup failed: No space left on device`): `droid-waydroid-session` now makes them first, with cores.
 Only 11 new packages, no Sailfish package changed. `droid-waydroid-vibrator.service` works; the Adreno driver loads.
 
 ## The crash
