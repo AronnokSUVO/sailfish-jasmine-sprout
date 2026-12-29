@@ -1,0 +1,27 @@
+# Android apps (Waydroid)
+
+Status 2026-12-29: **written, not yet tried on the phone.** Only `droid-waydroid-fixup` has been tested, against Waydroid's current source.
+
+## Choice
+- Jolla's own Android App Support is not offered for community ports.
+- Waydroid runs Android in a container on the phone's own kernel. No second system starts, no partition is written.
+- Android 11 files (LineageOS 18.1 with the `HALIUM_11` vendor part), because the phone's drivers are Android 11 (`ro.vndk.version` 30).
+  Android 13 files are newer, but this 4.4 kernel has no `BPF_SYSCALL`. Android 11 has a path for kernels older than 4.9; the phone's own LineageOS 18.1 uses it.
+- Cost: the Android 11 system file is from 2025-06-28 with security patches up to 2024-02-05, and no newer one was found.
+
+## Read on the phone, 2026-12-29
+- The three `puddlejumper` binder devices, namespaces, overlay files, `veth`, bridge, NAT and `CHECKSUM` are there: no kernel change planned.
+- 41 GB free, 3.7 GB memory with 2.5 GB available.
+- Missing: `lxc`, `dnsmasq`, the Python binder module and Waydroid itself. They come from the community repository (chum), which is switched off again after the installation.
+
+## Known traps
+- Waydroid shares `/sys/kernel/debug` with Android. Reading `adsprpc` files there crashes this kernel (KNOWN_ISSUES 28), so `droid-waydroid-fixup` leaves it out before every start.
+- Waydroid unmounts `/sys/fs/cgroup/schedtune` if groups can't be nested, which would undo speed settings that use it. Check after the first start.
+- It makes `/dev/ion` and `/dev/video*` open to all programs on the phone.
+- Don't set `Qt.BypassWindowManagerHint` on its window: that turns off the home gesture at the left edge.
+
+## Use
+`devel-su sh setup.sh check`, then `install`; `remove` takes out what was added and keeps the Android apps' data.
+
+## To test
+Start, touch, picture, sound, internet, camera, keyboard, sleep and wake, going home, native apps afterwards; memory and battery with Android open, in the background and closed.

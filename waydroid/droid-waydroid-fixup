@@ -1,0 +1,16 @@
+#!/bin/sh
+# Runs before each start of waydroid-container.service (also after package updates). Safe to repeat.
+# Waydroid shows the phone's whole /sys/kernel/debug to Android, with write access.
+# Reading one file there has crashed this kernel, and Android does not need it.
+LXC_PY=/usr/lib/waydroid/tools/helpers/lxc.py
+NODES=/var/lib/waydroid/lxc/waydroid/config_nodes
+log() { echo "droid-waydroid-fixup: $*"; }
+
+if [ -f "$LXC_PY" ]; then
+    sed -i 's|^\( *\)make_entry("/sys/kernel/debug".*|\1pass  # debugfs is left out on jasmine_sprout|' "$LXC_PY" || exit 1
+    grep -q '^[^#]*"/sys/kernel/debug"' "$LXC_PY" && { log "ERROR: lxc.py has changed, debugfs would be shared"; exit 1; }
+fi
+if [ -f "$NODES" ]; then
+    sed -i '\|^lxc.mount.entry = /sys/kernel/debug |d' "$NODES" || exit 1
+fi
+exit 0
