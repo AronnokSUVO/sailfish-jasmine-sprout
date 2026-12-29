@@ -1,5 +1,6 @@
 // Battery for the status bar, in the colours of the current ambience:
-// outline and number like the clock, charge in the ambience's highlight colour.
+// outline like the clock, charge in the ambience's highlight colour. The contact is on
+// the left and the charge starts on the right. As high as the Wi-Fi icon beside it.
 // Nothing moves here all the time, so it costs no power while the screen is on.
 
 import QtQuick 2.6
@@ -17,26 +18,18 @@ Item {
                                               || batteryStatus.status === BatteryStatus.Empty)
     readonly property real line: Math.max(2, Math.round(Theme.pixelRatio * 1.5))
 
-    width: cap.x + cap.width
+    width: body.x + body.width
     height: Theme.iconSizeExtraSmall
 
     BatteryStatus { id: batteryStatus }
     McePowerSaveMode { id: powerSave }
 
-    Text {
-        id: number
-        anchors.verticalCenter: parent.verticalCenter
-        text: battery.charge + "%"
-        color: battery.color
-        font { family: Theme.fontFamilyHeading; pixelSize: Theme.fontSizeSmall }
-    }
-
     Rectangle {
         id: body
-        x: Math.ceil(number.width) + Theme.paddingSmall
+        x: cap.width + Math.floor(battery.line / 2)
         anchors.verticalCenter: parent.verticalCenter
-        height: 2 * Math.round(Theme.iconSizeExtraSmall * 0.28)
-        width: 2 * Math.round(height * 0.95)
+        height: 2 * Math.round(Theme.iconSizeExtraSmall * 0.36)
+        width: 2 * Math.round(height * 0.83)
         radius: height * 0.32
         color: "transparent"
         border { width: battery.line; color: battery.low ? Theme.errorColor : battery.color }
@@ -45,7 +38,7 @@ Item {
         Rectangle {
             readonly property real gap: 2 * battery.line
             readonly property real room: body.width - 2 * gap
-            x: gap
+            anchors { right: parent.right; rightMargin: gap }
             y: gap
             height: body.height - 2 * gap
             // Never thinner than high at the start, so that the round ends stay round
@@ -57,7 +50,6 @@ Item {
 
     Rectangle {
         id: cap
-        x: body.x + body.width + Math.round(battery.line / 2)
         anchors.verticalCenter: parent.verticalCenter
         width: battery.line
         height: Math.round(body.height * 0.36)
@@ -70,7 +62,7 @@ Item {
         id: bolt
         visible: battery.charging
         anchors.centerIn: body
-        height: Math.round(body.height * 1.3)
+        height: Math.round(body.height * 1.15)
         width: Math.round(height * 0.7)
         onPaint: {
             var c = getContext("2d")
