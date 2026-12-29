@@ -1,8 +1,15 @@
 # Android apps (Waydroid)
 
-Status 2026-12-29: **installed on the phone; Android does not finish starting yet.** Only 11 new packages, no Sailfish package changed.
-First start: Android's `system_server` waits forever for the phone's vibration service, which the port switches off.
-`droid-waydroid-vibrator.service` runs it while Android is open (written, not yet tried). The Adreno graphics driver loads.
+Status 2026-12-29: **Android starts fully (about 22 s), but 7 s later the phone crashed and restarted.** Blocked on the phone until the fix below is tried.
+Only 11 new packages, no Sailfish package changed. `droid-waydroid-vibrator.service` works; the Adreno driver loads.
+
+## The crash
+`BUG_ON(!nslots)` in `lib/swiotlb.c:466`, reached from `__qdf_nbuf_get_tso_info` in the Wi-Fi driver while forwarding a packet.
+- Cause, from the source: the driver maps the data behind the packet's headers without checking its length. In forwarded packets that part can be
+  empty, with all data in page fragments. If the memory also needs a bounce buffer, a length of 0 stops the kernel.
+- Now: `droid-waydroid-network` makes Android split its own packets (`tso`/`gso` off on its card). Switching it off on `wlan0` probably can't work:
+  the driver doesn't list it as changeable. Not yet tried on the phone.
+- Lasting: `patches/kernel-wifi-empty-fragment.patch`. It applies to the kernel source; not compiled or tried. Tethering could hit the same bug.
 
 ## Choice
 - Jolla's own Android App Support is not offered for community ports.

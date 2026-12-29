@@ -1,0 +1,11 @@
+#!/bin/sh
+# LXC "start-host" hook: runs on the phone just before Android's first process starts.
+# Android must not send large, unsplit packets: this phone's Wi-Fi driver can crash the kernel
+# when it forwards them (KNOWN_ISSUES, kernel-wifi-empty-fragment.patch). Android's own network
+# card then splits them itself. An error here stops the start of Android, on purpose.
+[ -n "${LXC_PID:-}" ] || { echo "no container process"; exit 1; }
+inside() { nsenter -t "$LXC_PID" -n ethtool "$@"; }
+inside -K eth0 tso off gso off || exit 1
+inside -k eth0 | awk '
+    $1 == "tcp-segmentation-offload:" || $1 == "generic-segmentation-offload:" { seen++; if ($2 != "off") bad = 1 }
+    END { exit (seen == 2 && !bad) ? 0 : 1 }'

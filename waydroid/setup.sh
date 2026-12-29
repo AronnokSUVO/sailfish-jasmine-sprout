@@ -10,6 +10,7 @@ IMAGES=/etc/waydroid-extra/images     # Waydroid prefers this folder and then ne
 STATE=/var/lib/droid-waydroid
 FIXUP=/usr/libexec/droid-waydroid-fixup
 SESSION=/usr/libexec/droid-waydroid-session
+NETWORK=/usr/libexec/droid-waydroid-network
 VIBRATOR=/etc/systemd/system/droid-waydroid-vibrator.service
 DROPIN=/etc/systemd/system/waydroid-container.service.d/10-jasmine_sprout.conf
 PACKAGES="waydroid waydroid-runner waydroid-gbinder-config-hybris"
@@ -29,6 +30,7 @@ check() {
     for n in puddlejumper vndpuddlejumper hwpuddlejumper hwbinder ashmem ion; do
         [ -e "/dev/$n" ] || die "/dev/$n is missing"
     done
+    command -v ethtool >/dev/null && command -v nsenter >/dev/null || die "ethtool or nsenter is missing"
     [ "$(getprop ro.vndk.version)" = 30 ] || die "the Android base is not Android 11"
     free=$(df -Pk /etc | awk 'NR==2 {print $4}')
     [ "$free" -gt 6000000 ] || die "less than 6 GB free"
@@ -74,6 +76,7 @@ install_all() {
     rpm -qa | sort > "$STATE/packages.after"
     install -D -m755 "$HERE/droid-waydroid-fixup" "$FIXUP"
     install -D -m755 "$HERE/droid-waydroid-session" "$SESSION"
+    install -D -m755 "$HERE/droid-waydroid-network" "$NETWORK"
     install -D -m644 "$HERE/droid-waydroid-vibrator.service" "$VIBRATOR"
     mkdir -p "${DROPIN%/*}"
     printf '[Service]\nExecStartPre=%s\n' "$FIXUP" > "$DROPIN"
@@ -100,7 +103,7 @@ remove_all() {
     # shellcheck disable=SC2086
     [ -z "$added" ] || rpm -e $added
     [ ! -f "$STATE/repo.added" ] || ssu rr "$REPO"
-    rm -f "$DROPIN" "$FIXUP" "$SESSION" "$VIBRATOR" "$IMAGES/system.img" "$IMAGES/vendor.img"
+    rm -f "$DROPIN" "$FIXUP" "$SESSION" "$NETWORK" "$VIBRATOR" "$IMAGES/system.img" "$IMAGES/vendor.img"
     rmdir "${DROPIN%/*}" "$IMAGES" "${IMAGES%/*}" 2>/dev/null || true
     systemctl daemon-reload
     rm -rf "$STATE"

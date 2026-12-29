@@ -12,8 +12,9 @@ start)
         mkdir "$SAVED" || exit 1
         cat "$FORWARD" > "$SAVED/forward"
         awk -v m="$STUNE" '$2 == m {print $4}' /proc/mounts > "$SAVED/schedtune"
-        for n in /dev/ion /dev/ashmem /dev/fb* /dev/graphics/* /dev/video* /dev/sw_sync; do
-            [ -c "$n" ] && stat -c '%a %n' "$n"
+        # /dev/graphics and /dev/video are folders of links: the folder counts, not the links
+        for n in /dev/ion /dev/ashmem /dev/fb* /dev/graphics /dev/video* /dev/sw_sync; do
+            [ -e "$n" ] && [ ! -L "$n" ] && stat -c '%a %n' "$n"
         done > "$SAVED/modes"
     fi
     systemctl start droid-waydroid-vibrator.service

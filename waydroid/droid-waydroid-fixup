@@ -20,4 +20,19 @@ if [ -f "$NET_SH" ] && ! grep -q "^$SESSION " "$NET_SH"; then
     sed -i "s|^case \"\$1\" in\$|$SESSION \"\$1\"\n&|" "$NET_SH"
     grep -q "^$SESSION " "$NET_SH" || { log "ERROR: waydroid-net.sh has changed"; exit 1; }
 fi
+# It also opens one debugfs file to all programs.
+MANAGER=/usr/lib/waydroid/tools/actions/container_manager.py
+if [ -f "$MANAGER" ]; then
+    sed -i '/^ *"\/sys\/kernel\/debug\/.*",$/d' "$MANAGER"
+    grep -q '/sys/kernel/debug' "$MANAGER" && { log "ERROR: container_manager.py has changed"; exit 1; }
+fi
+# The Wi-Fi driver can crash the phone on Android's large packets, see droid-waydroid-network.
+HOOK="lxc.hook.start-host = /usr/libexec/droid-waydroid-network"
+for f in /usr/lib/waydroid/data/configs/config_base /var/lib/waydroid/lxc/waydroid/config; do
+    [ -f "$f" ] || continue
+    grep -qxF "$HOOK" "$f" || printf '\n%s\n' "$HOOK" >> "$f" || exit 1
+done
+# Both are built into this kernel, so loading them as modules fails at every start of the phone.
+MODULES=/etc/modules-load.d/waydroid.conf
+[ ! -f "$MODULES" ] || sed -i 's/^\(veth\|xt_CHECKSUM\)$/# built in: \1/' "$MODULES"
 exit 0
