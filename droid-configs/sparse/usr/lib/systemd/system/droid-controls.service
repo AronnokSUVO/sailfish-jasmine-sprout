@@ -1,0 +1,13 @@
+[Unit]
+Description=Solid switches and sliders in the look of the top menu
+RequiresMountsFor=/usr/lib64/qt5/qml
+# The home screen and the app starters read the files when they start
+Before=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/droid/droid-controls.sh
+
+[Install]
+WantedBy=multi-user.target
